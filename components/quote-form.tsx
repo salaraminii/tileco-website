@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { productBySlug, type Locale } from "../data/products";
+import { submitInquiry } from "../lib/inquiry-client";
 import { SurfaceImage } from "./surface-image";
 
 type Errors = Record<string, string>;
@@ -67,7 +68,7 @@ export function QuoteForm({ locale }: { locale: Locale }) {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) { setSubmissionState("idle"); return; }
     setSubmissionState("submitting");
-    const values = new FormData(event.currentTarget); const detailLines = [String(values.get("details") || "").trim(), `Interest: ${String(values.get("interest") || "").trim()}`, `Quantity: ${String(values.get("quantity") || "").trim()} ${String(values.get("unit") || "").trim()}`, `Destination: ${String(values.get("destinationCountry") || "").trim()} ${String(values.get("destination") || "").trim()}`].filter(Boolean).join("\n"); const response = await fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ companyName: values.get("companyName"), contactPerson: values.get("contactPerson"), email: values.get("email"), phone: values.get("phone"), subject: "Wholesale / project inquiry", message: detailLines || "Quote request", inquiryType: "wholesale", selectedCollection: selectedProduct?.name ?? "", currentPage: window.location.pathname + window.location.search, locale }) }); let result: { success?: boolean }; try { result = await response.json() as { success?: boolean }; } catch { setSubmissionState("error"); return; } setSubmissionState(response.ok && result?.success === true ? "success" : "error");
+    const values = new FormData(event.currentTarget); const detailLines = [String(values.get("details") || "").trim(), `Interest: ${String(values.get("interest") || "").trim()}`, `Quantity: ${String(values.get("quantity") || "").trim()} ${String(values.get("unit") || "").trim()}`, `Destination: ${String(values.get("destinationCountry") || "").trim()} ${String(values.get("destination") || "").trim()}`].filter(Boolean).join("\n"); try { await submitInquiry({ companyName: values.get("companyName"), contactPerson: values.get("contactPerson"), email: values.get("email"), phone: values.get("phone"), subject: "Wholesale / project inquiry", message: detailLines || "Quote request", inquiryType: "wholesale", selectedCollection: selectedProduct?.name ?? "", currentPage: window.location.pathname + window.location.search, locale }); setSubmissionState("success"); } catch { setSubmissionState("error"); }
   };
 
   const describedBy = (id: string) => errors[id] ? `${id}-error` : undefined;
