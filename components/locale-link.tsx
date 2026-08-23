@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ComponentProps } from "react";
+import { trackEvent } from "../lib/analytics";
 
 export type SiteLocale = "en" | "sv";
 
@@ -41,5 +42,7 @@ export function LocaleLink({ locale, ...props }: LocaleLinkProps) {
   const query = searchParams.toString();
   const urlSuffix = `${query ? `?${query}` : ""}${hash}`;
 
-  return <Link {...props} href={`${localizedPathname(pathname, locale)}${urlSuffix}`} />;
+  const currentLocale = pathname.startsWith("/sv") ? "sv" : "en";
+  const handleClick: ComponentProps<typeof Link>["onClick"] = (event) => { trackEvent("language_changed", { locale: currentLocale, page: pathname, cta_location: "locale_switcher" }); props.onClick?.(event); };
+  return <Link {...props} href={`${localizedPathname(pathname, locale)}${urlSuffix}`} onClick={handleClick} />;
 }

@@ -15,7 +15,7 @@ export function CurtainTransition({ children, distance = "140svh" }: CurtainTran
   const outgoingOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
 
   useEffect(() => {
-    const query = window.matchMedia("(min-width: 768px)");
+    const query = window.matchMedia("(min-width: 1024px)");
     const update = () => setDesktop(query.matches);
     update();
     query.addEventListener("change", update);
