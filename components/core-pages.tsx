@@ -1,0 +1,152 @@
+import Link from "next/link";
+import { type ReactNode } from "react";
+import { type Locale } from "../data/products";
+import { SurfaceImage } from "./surface-image";
+import { ContactSection } from "./contact-section";
+
+const images = [
+  "/images/application-bathroom.png",
+  "/images/application-kitchen.png",
+  "/images/application-hospitality.png",
+  "/images/application-outdoor.png",
+];
+
+const ui = {
+  en: {
+    quote: "Request a quote",
+    apps: "Applications",
+    about: "About TileCo",
+    buyers: "For buyers",
+    contact: "Contact",
+    appTitle: "Surfaces for the way spaces are used.",
+    aboutTitle: "A sourcing partner for architectural tile.",
+    buyerTitle: "Built for professional procurement.",
+    contactTitle: "Start a professional conversation.",
+  },
+  sv: {
+    quote: "Begär offert",
+    apps: "Användningsområden",
+    about: "Om TileCo",
+    buyers: "För inköpare",
+    contact: "Kontakt",
+    appTitle: "Ytor för hur rum används.",
+    aboutTitle: "En sourcingpartner för arkitektoniskt kakel.",
+    buyerTitle: "Utformat för professionella inköp.",
+    contactTitle: "Starta en professionell dialog.",
+  },
+};
+
+function Shell({ label, title, children }: { locale: Locale; label: string; title: string; children: ReactNode }) {
+  return <main className="pt-24"><section className="surface-light py-20 md:py-30"><div className="container grid gap-8 md:grid-cols-[.62fr_1.38fr]"><p className="eyebrow pt-3 text-[#76776f]">{label}</p><h1 className="display max-w-4xl text-5xl leading-[.92] sm:text-6xl lg:text-7xl">{title}</h1></div></section>{children}</main>;
+}
+
+export function ApplicationsPage({ locale }: { locale: Locale }) {
+  const t = ui[locale];
+  const names = locale === "en" ? ["Bathroom", "Kitchen & restaurant", "Hospitality & commercial", "Outdoor & terrace"] : ["Badrum", "Kök & restaurang", "Hotell & kommersiellt", "Utomhus & terrass"];
+  return <Shell locale={locale} label={t.apps} title={t.appTitle}><section className="container space-y-20 py-22">{names.map((name, index) => <article className={`grid gap-8 lg:grid-cols-2 lg:items-center ${index % 2 ? "lg:[&>div:first-child]:order-2" : ""}`} key={name}><div className="relative aspect-[1.3] overflow-hidden"><SurfaceImage alt={name} className="object-cover" sizes="50vw" src={images[index]} /></div><div className="lg:px-12"><h2 className="display text-5xl">{name}</h2><p className="mt-6 text-lg leading-8 text-[#585b55]">{locale === "en" ? "Tile-focused surface guidance covering suitable materials, formats, finish considerations and indoor or outdoor use." : "Ytvägledning med lämpliga material, format, ytval och användning inne eller ute."}</p><Link className="mt-8 inline-block text-[.7rem] font-bold uppercase tracking-[.12em] underline underline-offset-6" href={`/${locale}/products`}>{locale === "en" ? "Explore products" : "Utforska produkter"} ↗</Link></div></article>)}</section></Shell>;
+}
+
+export function AboutPage({ locale }: { locale: Locale }) {
+  const t = ui[locale];
+  return <Shell locale={locale} label={t.about} title={t.aboutTitle}><section className="container grid gap-10 py-24 md:grid-cols-2"><div className="relative aspect-[1.15]"><SurfaceImage alt={t.aboutTitle} className="object-cover" sizes="50vw" src="/images/tile-lobby-hero.png" /></div><p className="self-end text-lg leading-8 text-[#585b55]">{locale === "en" ? "TileCo connects selected porcelain and ceramic production with professional buyers in Northern Europe. Our focus is material selection, procurement clarity, documentation, logistics coordination and long-term business relationships." : "TileCo kopplar utvald produktion av porslin och keramik till professionella köpare i norra Europa. Vårt fokus är materialval, tydliga inköp, dokumentation, logistiksamordning och långsiktiga affärsrelationer."}</p></section></Shell>;
+}
+
+type BuyerContent = {
+  introduction: string;
+  audience: string[];
+  servicesTitle: string;
+  services: { title: string; description: string }[];
+  northTitle: string;
+  northCopy: string;
+  processTitle: string;
+  process: { title: string; description: string }[];
+  finalTitle: string;
+  viewProducts: string;
+};
+
+const buyerContent: Record<Locale, BuyerContent> = {
+  en: {
+    introduction: "From material selection to commercial delivery.",
+    audience: ["Tile wholesalers", "Distributors", "Retailers", "Architects", "Contractors", "Developers", "Hospitality procurement", "Commercial projects"],
+    servicesTitle: "A considered supply relationship.",
+    services: [
+      { title: "Wholesale supply", description: "Selected porcelain and ceramic ranges structured for professional wholesale procurement." },
+      { title: "Container orders", description: "Support for consolidated and full-container purchasing based on product mix and destination." },
+      { title: "Product selection", description: "Assistance identifying suitable collections, formats and finishes for the intended application." },
+      { title: "Samples", description: "Material samples can be arranged for evaluation before commercial orders." },
+      { title: "Technical documentation", description: "Available product specifications and relevant technical documentation can be supplied during product evaluation." },
+      { title: "Quality control", description: "Order requirements and applicable quality checks can be coordinated with the supplier." },
+      { title: "Packaging", description: "Packaging requirements can be discussed according to product, order format and destination." },
+      { title: "Private label / OEM", description: "Private-label and OEM options may be available on request, subject to product and supplier." },
+      { title: "Logistics to Northern Europe", description: "Logistics coordination can be discussed around the selected products and agreed destination." },
+      { title: "Commercial project supply", description: "Support for specified commercial projects can be discussed based on project requirements." },
+      { title: "Long-term distribution partnerships", description: "We welcome conversations about considered, long-term distribution relationships." },
+    ],
+    northTitle: "Prepared for Northern European procurement.",
+    northCopy: "For buyers serving Northern European markets, product suitability, clear documentation and coordinated delivery are essential. TileCo helps structure the material conversation around those practical requirements, from the first selection through logistics coordination and potential long-term supply relationships.",
+    processTitle: "A direct procurement process.",
+    process: [
+      { title: "Requirements", description: "Share market, project, application, sizes and approximate quantities." },
+      { title: "Product Selection", description: "Identify suitable porcelain or ceramic collections." },
+      { title: "Samples & Technical Review", description: "Review samples, finishes, formats and available technical information." },
+      { title: "Quotation", description: "Prepare a commercial quotation based on selected products, quantities and destination." },
+      { title: "Production & Quality Coordination", description: "Coordinate order requirements and applicable quality checks with the supplier." },
+      { title: "Shipping & Documentation", description: "Prepare the relevant commercial/shipping documentation and coordinate logistics." },
+      { title: "Delivery", description: "Coordinate shipment toward the agreed destination." },
+    ],
+    finalTitle: "Let’s specify something lasting.",
+    viewProducts: "View products",
+  },
+  sv: {
+    introduction: "Från materialval till kommersiell leverans.",
+    audience: ["Kakel- och klinkergrossister", "Distributörer", "Återförsäljare", "Arkitekter", "Entreprenörer", "Byggherrar", "Inköp för hotell och restaurang", "Kommersiella projekt"],
+    servicesTitle: "Ett genomtänkt leveranssamarbete.",
+    services: [
+      { title: "Grossistleveranser", description: "Utvalda sortiment av porslin och keramik strukturerade för professionella grossistinköp." },
+      { title: "Containerbeställningar", description: "Stöd för samlastade och fulla containerbeställningar utifrån produktmix och destination." },
+      { title: "Produkturval", description: "Hjälp att identifiera lämpliga kollektioner, format och ytbehandlingar för den avsedda användningen." },
+      { title: "Prover", description: "Materialprover kan ordnas för utvärdering före kommersiella beställningar." },
+      { title: "Teknisk dokumentation", description: "Tillgängliga produktspecifikationer och relevant teknisk dokumentation kan tillhandahållas under produktutvärderingen." },
+      { title: "Kvalitetskontroll", description: "Orderkrav och tillämpliga kvalitetskontroller kan samordnas med leverantören." },
+      { title: "Emballage", description: "Emballagekrav kan diskuteras utifrån produkt, orderupplägg och destination." },
+      { title: "Private label / OEM", description: "Möjligheter till egna varumärken och OEM kan finnas på begäran, beroende på produkt och leverantör." },
+      { title: "Logistik till norra Europa", description: "Logistiksamordning kan diskuteras utifrån valda produkter och överenskommen destination." },
+      { title: "Leveranser till kommersiella projekt", description: "Stöd för specificerade kommersiella projekt kan diskuteras utifrån projektets krav." },
+      { title: "Långsiktiga distributionssamarbeten", description: "Vi välkomnar samtal om genomtänkta och långsiktiga distributionssamarbeten." },
+    ],
+    northTitle: "Anpassat för inköp i norra Europa.",
+    northCopy: "För köpare som verkar på nord- och nordeuropeiska marknader är produktlämplighet, tydlig dokumentation och samordnad leverans avgörande. TileCo hjälper till att strukturera materialsamtalet kring dessa praktiska krav — från det första urvalet till logistiksamordning och möjliga långsiktiga leveransrelationer.",
+    processTitle: "En direkt inköpsprocess.",
+    process: [
+      { title: "Kravbild", description: "Dela marknad, projekt, användning, format och ungefärliga kvantiteter." },
+      { title: "Produkturval", description: "Identifiera lämpliga kollektioner av porslin eller keramik." },
+      { title: "Prover & teknisk granskning", description: "Granska prover, ytbehandlingar, format och tillgänglig teknisk information." },
+      { title: "Offert", description: "Ta fram en kommersiell offert utifrån valda produkter, kvantiteter och destination." },
+      { title: "Produktions- & kvalitetssamordning", description: "Samordna orderkrav och tillämpliga kvalitetskontroller med leverantören." },
+      { title: "Frakt & dokumentation", description: "Förbereda relevant kommersiell frakt- och leveransdokumentation samt samordna logistik." },
+      { title: "Leverans", description: "Samordna leverans mot överenskommen destination." },
+    ],
+    finalTitle: "Låt oss specificera något hållbart.",
+    viewProducts: "Visa produkter",
+  },
+};
+
+export function BuyersPage({ locale }: { locale: Locale }) {
+  const t = ui[locale];
+  const content = buyerContent[locale];
+  return <Shell locale={locale} label={t.buyers} title={t.buyerTitle}>
+    <section className="container grid gap-12 py-20 md:grid-cols-[.72fr_1.28fr] md:py-28">
+      <p className="eyebrow pt-2 text-[#76776f]">01 — {locale === "en" ? "For professional buyers" : "För professionella inköpare"}</p>
+      <div><h2 className="display max-w-3xl text-4xl leading-[.98] sm:text-5xl">{content.introduction}</h2><p className="mt-8 max-w-2xl text-lg leading-8 text-[#585b55]">{locale === "en" ? "TileCo supports professional buyers sourcing porcelain and ceramic surfaces for wholesale, project and distribution requirements." : "TileCo stödjer professionella inköpare som söker porslins- och keramikytor för grossistverksamhet, projekt och distribution."}</p><ul className="mt-10 flex max-w-3xl flex-wrap gap-x-5 gap-y-3 border-t border-[#202420]/20 pt-6 text-sm text-[#585b55]">{content.audience.map((item) => <li key={item}>{item}</li>)}</ul></div>
+    </section>
+    <section className="container pb-20 md:pb-28"><div className="relative aspect-[1.55] overflow-hidden"><SurfaceImage alt={locale === "en" ? "Large-format porcelain in a hospitality interior" : "Storformatsporslin i en hotellmiljö"} className="object-cover" sizes="(max-width: 768px) 100vw, 88vw" src="/images/application-hospitality.png" /></div></section>
+    <section className="surface-dark py-20 text-[#f3f2ed] md:py-28"><div className="container"><div className="grid gap-7 pb-12 md:grid-cols-[.72fr_1.28fr]"><p className="eyebrow pt-2 text-white/55">02 — {locale === "en" ? "Capabilities" : "Kapacitet"}</p><h2 className="display max-w-3xl text-4xl leading-[.98] sm:text-5xl">{content.servicesTitle}</h2></div><div className="border-t border-white/20">{content.services.map((item, index) => <article className="grid gap-4 border-b border-white/20 py-7 sm:grid-cols-[4.5rem_minmax(11rem,.8fr)_1.2fr] sm:gap-7 md:py-9" key={item.title}><p className="eyebrow text-white/50">{String(index + 1).padStart(2, "0")}</p><h3 className="display text-2xl leading-none sm:text-3xl">{item.title}</h3><p className="max-w-xl text-sm leading-6 text-white/70">{item.description}</p></article>)}</div></div></section>
+    <section className="container grid gap-10 py-20 md:grid-cols-[1.05fr_.95fr] md:py-28"><div className="relative aspect-[1.02] overflow-hidden"><SurfaceImage alt={locale === "en" ? "Tiled outdoor architectural terrace" : "Kaklad arkitektonisk uteterrass"} className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" src="/images/application-outdoor.png" /></div><div className="self-center md:px-8"><p className="eyebrow text-[#76776f]">03 — {locale === "en" ? "Northern Europe" : "Norra Europa"}</p><h2 className="display mt-6 text-4xl leading-[.98] sm:text-5xl">{content.northTitle}</h2><p className="mt-7 text-lg leading-8 text-[#585b55]">{content.northCopy}</p></div></section>
+    <section className="surface-light py-20 md:py-28"><div className="container grid gap-10 md:grid-cols-[.72fr_1.28fr]"><div><p className="eyebrow text-[#76776f]">04 — {locale === "en" ? "Process" : "Process"}</p><h2 className="display mt-6 max-w-sm text-4xl leading-[.98] sm:text-5xl">{content.processTitle}</h2></div><ol className="border-t border-[#202420]/20">{content.process.map((item, index) => <li className="grid gap-3 border-b border-[#202420]/20 py-6 sm:grid-cols-[4.5rem_1fr_1.25fr] sm:gap-6" key={item.title}><p className="eyebrow text-[#76776f]">{String(index + 1).padStart(2, "0")}</p><h3 className="display text-2xl leading-none">{item.title}</h3><p className="text-sm leading-6 text-[#585b55]">{item.description}</p></li>)}</ol></div></section>
+    <section className="container py-20 md:py-28"><div className="relative overflow-hidden bg-[#202420] px-7 py-14 text-[#f3f2ed] sm:px-12 md:px-18 md:py-20"><div className="relative z-10 max-w-3xl"><p className="eyebrow text-white/50">05 — {locale === "en" ? "Start a specification" : "Starta en specifikation"}</p><h2 className="display mt-6 text-5xl leading-[.92] sm:text-6xl">{content.finalTitle}</h2><div className="mt-10 flex flex-wrap gap-4"><Link className="button bg-[#f3f2ed] text-[#202420] hover:bg-white" href={`/${locale}/request-quote`}>{t.quote}</Link><Link className="button border border-white/40 text-white hover:border-white" href={`/${locale}/products`}>{content.viewProducts}</Link></div></div><div className="absolute inset-y-0 right-0 hidden w-[42%] opacity-45 md:block"><SurfaceImage alt="" aria-hidden className="object-cover" sizes="40vw" src="/images/application-bathroom.png" /></div></div></section>
+  </Shell>;
+}
+
+export function ContactPage({ locale }: { locale: Locale }) {
+  return <main className="pt-24"><ContactSection locale={locale} /></main>;
+}

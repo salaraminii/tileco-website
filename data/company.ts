@@ -1,0 +1,1 @@
+export const company = { legalName: "[Legal company name]", organizationNumber: "[Swedish organization number, if applicable]", email: "hello@tileco.example", phone: "[Phone number]", address: "[Business address]" };
