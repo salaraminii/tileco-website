@@ -5,69 +5,16 @@ import { SurfaceImage } from "./surface-image";
 
 type Locale = "en" | "sv";
 
-type Direction = {
-  id: "core" | "architectural" | "outdoor" | "large";
-  imagePosition?: string;
-  match: (product: TileProduct) => boolean;
-  query: string;
-};
-
-const directions: Direction[] = [
-  { id: "core", query: "size=60%C3%9760%20cm", match: (product) => product.marketingSize === "60×60 cm" },
-  { id: "architectural", query: "size=60%C3%97120%20cm", match: (product) => product.marketingSize === "60×120 cm" },
-  { id: "outdoor", query: "category=outdoor", imagePosition: "object-center", match: (product) => product.category === "outdoor" && product.thicknessMm === 20 },
-  { id: "large", query: "category=large-format", match: (product) => product.category === "large-format" },
-];
-
 const copy = {
-  en: {
-    eyebrow: "04 — The Sweden Edit",
-    title: "Surfaces selected for Nordic projects.",
-    text: "A focused porcelain selection shaped around Nordic interiors, commercial projects and outdoor environments.",
-    cta: "Explore all surfaces",
-    core: ["Core 60×60", "Neutral matt porcelain for versatile architectural use."],
-    architectural: ["Architectural 60×120", "Larger-format surfaces for calm, continuous interiors."],
-    outdoor: ["Outdoor 20mm", "Structured porcelain for exterior and high-traffic environments."],
-    large: ["Large format", "75×150 / 80×120 / 80×160 architectural surfaces."],
-  },
-  sv: {
-    eyebrow: "04 — Sverigeurvalet",
-    title: "Ytor utvalda för nordiska projekt.",
-    text: "Ett fokuserat urval av porslin för nordiska interiörer, kommersiella projekt och utomhusmiljöer.",
-    cta: "Utforska alla ytor",
-    core: ["Core 60×60", "Neutral matt porslin för mångsidig arkitektonisk användning."],
-    architectural: ["Arkitektonisk 60×120", "Större format för lugna, sammanhängande interiörer."],
-    outdoor: ["Utomhus 20 mm", "Strukturerat porslin för exteriöra miljöer och hög trafik."],
-    large: ["Storformat", "Arkitektoniska ytor i 75×150 / 80×120 / 80×160."],
-  },
+  en: { eyebrow: "02 — The Sweden Edit", title: "A restrained palette for Nordic spaces.", text: "Selected porcelain surfaces in warm neutrals, soft greys and architectural formats.", badge: "Sweden Edit", cta: "Explore the Sweden Edit", finishOnRequest: "Finish on request" },
+  sv: { eyebrow: "02 — Sverigeurvalet", title: "Ett återhållsamt urval för nordiska miljöer.", text: "Utvalda porslinsytor i varma neutrala toner, mjuka grå nyanser och arkitektoniska format.", badge: "Sverigeurval", cta: "Utforska Sverigeurvalet", finishOnRequest: "Yta på begäran" },
 } as const;
 
-const cardLayout = ["md:col-span-7 md:row-span-2", "md:col-span-5", "md:col-span-5", "md:col-span-7"] as const;
+const neutralVariants = new Set(["Light Cream", "Cream", "Silver", "Gray", "Cream Rocky", "Silver Rocky"]);
+const cardLayout = ["md:col-span-7 md:row-span-2", "md:col-span-5", "md:col-span-5", "md:col-span-7", "md:col-span-4", "md:col-span-4", "md:col-span-4"] as const;
+const isNordicNeutral = (product: TileProduct) => Boolean(product.tone) || Boolean(product.variant && neutralVariants.has(product.variant));
 
 export function SwedenEditSection({ locale }: { locale: Locale }) {
-  const t = copy[locale];
-  const productsPath = localePath(locale, "/products");
-
-  return <section className="surface-mineral py-24 md:py-30" id="collections">
-    <div className="container">
-      <div className="grid gap-9 md:grid-cols-[.62fr_1.38fr]">
-        <p className="eyebrow pt-3 text-[var(--label)]">{t.eyebrow}</p>
-        <div><h2 className="display max-w-4xl text-5xl leading-[.94] sm:text-6xl lg:text-7xl">{t.title}</h2><p className="mt-8 max-w-2xl text-lg leading-8 text-[#585b55]">{t.text}</p></div>
-      </div>
-      <div className="mt-16 grid gap-5 md:grid-cols-12 md:gap-7">
-        {directions.map((direction, index) => {
-          const product = swedenEditProducts.find(direction.match);
-          const [title, description] = t[direction.id];
-          const href = `${productsPath}?${direction.query}`;
-          const productName = product ? `${product.collection}${product.variant ? ` ${product.variant}` : ""}` : "TileCo surface";
-          return <Link className={`group relative flex min-h-[20rem] overflow-hidden bg-[#d8d3c6] p-6 text-[#f7f5ef] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#314438] sm:p-8 ${cardLayout[index]}`} href={href} key={direction.id}>
-            {product && <SurfaceImage alt={`${productName} porcelain surface`} className={`object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] ${direction.imagePosition ?? ""}`} sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 58vw" src={product.images.primary} />}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#172019]/78 via-[#172019]/20 to-[#172019]/6 transition-colors duration-300 group-hover:from-[#172019]/86" />
-            <div className="relative z-10 mt-auto max-w-lg"><p className="eyebrow text-white/70">0{index + 1}</p><h3 className="display mt-4 text-4xl leading-[.92] sm:text-5xl">{title}</h3><p className="mt-4 max-w-sm text-sm leading-6 text-white/82">{description}</p><p className="mt-6 text-[.66rem] font-bold uppercase tracking-[.12em] text-white/78">{productName} <span aria-hidden="true">↗</span></p></div>
-          </Link>;
-        })}
-      </div>
-      <Link className="mt-12 inline-flex min-h-11 items-center text-[.72rem] font-bold uppercase tracking-[.12em] underline underline-offset-7 transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#314438]" href={productsPath}>{t.cta} <span aria-hidden="true" className="ml-2">↗</span></Link>
-    </div>
-  </section>;
+  const t = copy[locale], productsPath = localePath(locale, "/products"), featured = swedenEditProducts.filter(isNordicNeutral).slice(0, 7);
+  return <section className="surface-light py-20 md:py-[clamp(6.25rem,9vw,8.75rem)]" id="collections"><div className="container"><div className="grid gap-8 md:grid-cols-[.62fr_1.38fr]"><p className="eyebrow pt-3 text-[var(--label)]">{t.eyebrow}</p><div><h2 className="display max-w-4xl text-5xl leading-[.94] sm:text-6xl lg:text-7xl">{t.title}</h2><p className="mt-7 max-w-2xl text-lg leading-8 text-[#585b55]">{t.text}</p></div></div><div className="mt-14 grid gap-5 md:grid-cols-12 md:gap-7">{featured.map((product, index) => { const name = `${product.collection}${product.variant ? ` ${product.variant}` : ""}`, finish = product.finish === "Not confirmed" ? t.finishOnRequest : product.finish; return <article className={`group border-t border-[#202420]/16 pt-4 ${cardLayout[index]}`} key={product.id}><Link className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#314438]" href={localePath(locale, `/products/${product.slug}`)}><div className={`relative overflow-hidden bg-[#d8d3c6] ${index === 0 ? "aspect-[.92] md:h-full md:min-h-[33rem]" : "aspect-[1.12]"}`}><SurfaceImage alt={`${name} TileCo porcelain surface`} className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none" sizes={index === 0 ? "(max-width: 767px) 100vw, 56vw" : "(max-width: 767px) 100vw, 33vw"} src={product.images.primary}/><div className="absolute inset-x-0 top-0 flex justify-between p-5 text-[#f7f5ef]"><p className="eyebrow text-white/76">{t.badge}</p><span aria-hidden="true" className="opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100 motion-reduce:transition-none">↗</span></div></div><div className="mt-5"><h3 className="display text-3xl leading-none sm:text-4xl">{product.collection}</h3>{product.variant && <p className="mt-2 text-sm text-[#585b55]">{product.variant}</p>}<p className="mt-4 text-[.67rem] font-bold uppercase tracking-[.11em] text-[#566258]">{product.marketingSize}{finish ? ` · ${finish}` : ""}</p></div></Link></article>; })}</div><Link className="mt-12 inline-flex min-h-11 items-center text-[.72rem] font-bold uppercase tracking-[.12em] underline underline-offset-7 transition-opacity hover:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#314438]" href={productsPath}>{t.cta}<span aria-hidden="true" className="ml-2">↗</span></Link></div></section>;
 }
