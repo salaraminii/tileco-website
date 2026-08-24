@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ComponentProps, MouseEvent } from "react";
+import { localePath } from "../lib/locale-routes";
 
 type Locale = "en" | "sv";
 
@@ -31,7 +32,7 @@ type HomeSectionLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
 export function HomeSectionLink({ locale, section, onClick, onNavigate, ...props }: HomeSectionLinkProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const homePath = `/${locale}`;
+  const homePath = localePath(locale);
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);

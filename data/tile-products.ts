@@ -35,10 +35,25 @@ export type TileProduct = {
 const emptyTechnical: TileProduct["technical"] = { waterAbsorption: null, slipResistance: null, frostResistance: null, breakingStrength: null, abrasionResistance: null, chemicalResistance: null, stainResistance: null };
 const emptyPacking: TileProduct["packing"] = { piecesPerBox: null, sqmPerBox: null, boxWeightKg: null, boxesPerPallet: null, sqmPerPallet: null };
 const emptyDocuments: TileProduct["documents"] = { technicalSheet: null, dop: null, ce: null, other: [] };
-const defaultImages: TileProduct["images"] = { primary: "/images/tileco-material-library.webp", detail: "/images/tileco-material-library.webp" };
+const imageLibrary = [
+  "/images/application-bathroom.webp",
+  "/images/application-kitchen.webp",
+  "/images/application-hospitality.webp",
+  "/images/application-outdoor.webp",
+  "/images/architectural-lobby-porcelain.webp",
+  "/images/tileco-material-library.webp",
+] as const;
+
+const imageIndex = (value: string) => [...value].reduce((total, character) => total + character.charCodeAt(0), 0) % imageLibrary.length;
+const imagesFor = (input: Pick<TileProduct, "slug" | "category">): TileProduct["images"] => {
+  const primary = input.category === "outdoor" ? imageLibrary[3] : input.category === "facade" ? imageLibrary[4] : imageLibrary[imageIndex(input.slug)];
+  const detail = imageLibrary[5];
+  const secondary = input.category === "outdoor" ? imageLibrary[4] : imageLibrary[(imageIndex(input.slug) + 2) % imageLibrary.length];
+  return { primary, detail, secondary, sample: imageLibrary[5] };
+};
 
 type ProductInput = Omit<TileProduct, "id" | "brand" | "technical" | "packing" | "documents" | "images" | "featured" | "swedenEdit">;
-const tile = (input: ProductInput): TileProduct => ({ id: `tileco-${input.slug}`, brand: "TileCo", featured: input.swedenPriority === "A", swedenEdit: input.swedenPriority !== "C", technical: { ...emptyTechnical }, packing: { ...emptyPacking }, documents: { ...emptyDocuments, other: [] }, images: { ...defaultImages }, ...input });
+const tile = (input: ProductInput): TileProduct => ({ id: `tileco-${input.slug}`, brand: "TileCo", featured: input.swedenPriority === "A", swedenEdit: input.swedenPriority === "A", technical: { ...emptyTechnical }, packing: { ...emptyPacking }, documents: { ...emptyDocuments, other: [] }, images: imagesFor(input), ...input });
 
 const indoor6060 = (collection: string, variant?: string, tone: string | null = null) => tile({ slug: `${collection}${variant ? `-${variant}` : ""}`.toLowerCase().replace(/\s+/g, "-"), collection, variant, category: "indoor", marketingSize: "60×60 cm", actualSize: "59.5×59.5 cm", widthCm: 59.5, lengthCm: 59.5, thicknessMm: 14, finish: "Matt", body: "White Body", applications: ["Indoor", "Floor"], tone, look: null, colors: tone ? [tone] : [], faceCount: null, swedenPriority: "A", merchandisingTags: ["core", ...(tone?.toLowerCase().includes("cream") ? ["warm-neutral" as const] : [])] });
 const product60120 = (collection: string, variant: string, tags: MerchandisingTag[] = ["core", "grey-neutral"]) => tile({ slug: `${collection}-${variant}`.toLowerCase().replace(/\s+/g, "-"), collection, variant, category: "indoor", marketingSize: "60×120 cm", actualSize: null, widthCm: 60, lengthCm: 120, thicknessMm: null, finish: "Not confirmed", body: null, applications: ["Indoor", "Floor", "Wall"], tone: null, look: null, colors: [], faceCount: null, swedenPriority: "A", merchandisingTags: tags });

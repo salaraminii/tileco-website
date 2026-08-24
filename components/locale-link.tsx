@@ -4,23 +4,17 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ComponentProps } from "react";
 import { trackEvent } from "../lib/analytics";
+import { localizedPathname, type SiteLocale } from "../lib/locale-routes";
 
-export type SiteLocale = "en" | "sv";
-
-export function localizedPathname(pathname: string, locale: SiteLocale) {
-  if (/^\/(en|sv)(?=\/|$)/.test(pathname)) {
-    return pathname.replace(/^\/(en|sv)(?=\/|$)/, `/${locale}`);
-  }
-
-  return `/${locale}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
-}
+export type { SiteLocale } from "../lib/locale-routes";
+export { localizedPathname } from "../lib/locale-routes";
 
 type LocaleLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
   locale: SiteLocale;
 };
 
 export function LocaleLink({ locale, ...props }: LocaleLinkProps) {
-  const pathname = usePathname() || `/${locale}`;
+  const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
   const [hash, setHash] = useState("");
 
