@@ -22,3 +22,19 @@ pnpm dev
 3. Run `pnpm dev`. Run `pnpm build` before deployment when the local environment permits it.
 
 `INQUIRY_FROM_EMAIL` must use a sender address or domain accepted by Resend before real messages can be delivered.
+
+## TileCo Admin / Supabase
+
+Part 1 provides a secure foundation only. The public site still reads its existing static data and no `/admin` dashboard has been created.
+
+Add these values to `.env.local` when a Supabase project is ready:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+```
+
+The service role key is server-only and must never be exposed through a `NEXT_PUBLIC_` variable or client component. The browser and server session clients live in `lib/supabase/`; the maintenance-only service client is isolated in `lib/supabase/service.ts`.
+
+Before Admin Part 2, create a Supabase project, apply the schema and RLS design in `docs/admin/DATABASE-SCHEMA.md`, configure the three storage buckets, and decide which authenticated accounts may administer TileCo. The planned static-to-database rollout is documented in `docs/admin/MIGRATION-PLAN.md`.
