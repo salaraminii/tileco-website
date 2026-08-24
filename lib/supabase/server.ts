@@ -5,15 +5,15 @@ import type { AdminDatabase } from "../../types/admin";
 /** Creates a cookie-aware client for Server Components, Server Actions, and Route Handlers. */
 export async function createClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  if (!url || !anonKey) {
+  if (!url || !publishableKey) {
     throw new Error("Missing public Supabase environment variables.");
   }
 
   const cookieStore = await cookies();
 
-  return createServerClient<AdminDatabase>(url, anonKey, {
+  return createServerClient<AdminDatabase>(url, publishableKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

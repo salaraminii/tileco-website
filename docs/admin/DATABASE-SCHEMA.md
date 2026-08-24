@@ -76,7 +76,7 @@ Admin uploads require authenticated authorization and bucket-specific storage po
 
 ## Auth architecture
 
-The future `/admin` route will use Supabase Auth with the cookie-aware `lib/supabase/server.ts` client. A future route guard will verify claims server-side, then enforce an explicit TileCo admin allowlist/role before rendering admin data. The browser client uses only the public URL and anon key. The service-role client is guarded with `server-only` and is not an admin-session substitute.
+The future `/admin` route will use Supabase Auth with the cookie-aware `lib/supabase/server.ts` client. A future route guard will verify claims server-side, then enforce an explicit TileCo admin allowlist/role before rendering admin data. Browser and cookie-aware server clients use only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The privileged client uses `SUPABASE_SECRET_KEY`, is guarded with `server-only`, and is not an admin-session substitute.
 
 ## AI readiness
 
