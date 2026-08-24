@@ -6,7 +6,6 @@ import { useEffect, useRef } from "react";
 import { AboutSection } from "./about-section";
 import { ApplicationsSection } from "./applications-section";
 import { BuyersSection, ProcurementSection } from "./buyers-section";
-import { CollectionLibrary } from "./collection-library";
 import { ContactSection } from "./contact-section";
 import { ContactTeamSection } from "./contact-team-section";
 import { CurtainTransition } from "./curtain-transition";
@@ -14,6 +13,7 @@ import { trackEvent } from "../lib/analytics";
 import { scrollToHomeSection } from "./home-section-link";
 import { SurfaceImage } from "./surface-image";
 import { TransitionLine } from "./transition-line";
+import { SwedenEditSection } from "./sweden-edit-section";
 
 type Locale = "en" | "sv";
 const copy = {
@@ -30,7 +30,7 @@ export function HomePage({ locale }: { locale: Locale }) {
     <TransitionLine />
     <AboutSection locale={locale}/>
     <TransitionLine />
-    <CollectionLibrary locale={locale}/>
+    <SwedenEditSection locale={locale}/>
     <CurtainTransition distance="150svh"><FeaturedPorcelain alt={alt.hospitality} allProducts={t.allProducts} featured={t.featured} label={t.featuredLabel} locale={locale} text={t.featuredText}/><BuyersSection locale={locale}/></CurtainTransition>
     <ProcurementSection locale={locale}/> 
     <section className="py-20 md:py-28"><div className="mx-auto w-[88vw] max-w-[1500px]"><div className="relative aspect-[4/5] min-h-[500px] overflow-hidden md:aspect-video md:min-h-0"><SurfaceImage alt={alt.inspiration} className="object-cover object-center" sizes="100vw" src="/images/architectural-lobby-porcelain.webp"/><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#11150f]/78 via-[#11150f]/24 to-transparent px-7 pb-8 pt-35 text-white md:px-12 md:pb-12"><p className="eyebrow text-white/70">{t.inspirationLabel}</p><h2 className="display mt-4 max-w-2xl text-5xl leading-[.93] sm:text-6xl">{t.inspiration}</h2></div></div></div></section><section className="py-16 md:py-[clamp(5rem,7vw,7rem)]"><div className="container grid gap-10 md:grid-cols-[.62fr_1.38fr]"><p className="eyebrow pt-3 text-[#76776f]">{t.processLabel}</p><div><h2 className="display max-w-3xl text-5xl leading-[.94] sm:text-6xl">{t.process}</h2><div className="mt-14 grid gap-9 border-t border-[#202420]/20 pt-7 md:grid-cols-4">{t.steps.map(([number, title, description]) => <div key={number}><p className="eyebrow text-[#667263]">{number}</p><h3 className="display mt-4 text-3xl">{title}</h3><p className="mt-3 text-sm leading-6 text-[#5f625c]">{description}</p></div>)}</div></div></div></section>
