@@ -1,10 +1,33 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "../../../../components/product-detail";
-import { type Product, productBySlug, products } from "../../../../data/products";
-import { tileProductBySlug, tileProducts } from "../../../../data/tile-products";
-type Props={params:Promise<{locale:string;slug:string}>};
-export function generateStaticParams(){return [...products.map((product)=>product.slug),...tileProducts.map((product)=>product.slug)].flatMap((slug)=>[{locale:"en",slug},{locale:"sv",slug}]);}
-const legacyProduct = (slug:string): Product | undefined => { const existing=productBySlug(slug); if(existing)return existing; const product=tileProductBySlug(slug); if(!product)return undefined; const name=`${product.collection}${product.variant?` ${product.variant}`:""}`; return { name,slug:product.slug,type:product.body==="Porcelain"?"Porcelain":"Porcelain",category:product.category,application:product.applications.filter((item):item is "Wall"|"Floor"|"Indoor"|"Outdoor"=>["Wall","Floor","Indoor","Outdoor"].includes(item)),finish:product.finish==="Not confirmed"?"Matt":product.finish as Product["finish"],sizes:product.marketingSize==="Not confirmed"?[]:[product.marketingSize.replace(" cm","")],color:product.tone??"",thickness:product.thicknessMm?`${product.thicknessMm} mm`:"Available on request",rectified:false,waterAbsorption:product.technical.waterAbsorption??"Available on request",surface:product.look??"Available on request",recommendedUse:product.applications,image:product.images.primary,gallery:[product.images.primary,product.images.detail??product.images.primary,product.images.secondary??product.images.primary],images:{primary:product.images.primary,detail:product.images.detail??product.images.primary,secondary:product.images.secondary??product.images.primary,sample:product.images.sample},description:{en:`TileCo ${name} surface. Technical information is available on request.`,sv:`TileCo-yta ${name}. Teknisk information finns på begäran.`}}; };
-export async function generateMetadata({params}:Props):Promise<Metadata>{const {locale,slug}=await params;const product=legacyProduct(slug);if(!product||!(locale==="en"||locale==="sv"))return {};const canonical=locale==="sv"?`/sv/products/${slug}`:`/products/${slug}`;return {title:product.name,description:product.description[locale],alternates:{canonical,languages:{en:`/products/${slug}`,sv:`/sv/products/${slug}`,"x-default":`/products/${slug}`}}};}
-export default async function Page({params}:Props){const {locale,slug}=await params;const product=legacyProduct(slug);if(!product||!(locale==="en"||locale==="sv"))notFound();return <ProductDetail locale={locale} product={product}/>;}
+import { getProductBySlug, tileProducts } from "../../../../data/tile-products";
+
+type Props = { params: Promise<{ locale: string; slug: string }> };
+
+export function generateStaticParams() {
+  return tileProducts.flatMap((product) => [{ locale: "en", slug: product.slug }, { locale: "sv", slug: product.slug }]);
+}
+
+const nameOf = (collection: string, variant?: string) => `${collection}${variant ? ` ${variant}` : ""}`;
+const known = (value: string | null | undefined) => value && value !== "Not confirmed" ? value : null;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const product = getProductBySlug(slug);
+  if (!product || (locale !== "en" && locale !== "sv")) return {};
+  const name = nameOf(product.collection, product.variant);
+  const detail = [product.marketingSize !== "Not confirmed" ? product.marketingSize.replace(" cm", "") : null, known(product.finish)].filter(Boolean).join(" ");
+  const description = locale === "sv"
+    ? `${name}${detail ? ` ${detail}` : ""} — TileCo-yta för professionella projekt. Teknisk information finns på begäran.`
+    : `${name}${detail ? ` ${detail}` : ""} — a TileCo surface for professional projects. Technical information is available on request.`;
+  const canonical = locale === "sv" ? `/sv/products/${slug}` : `/products/${slug}`;
+  return { title: `${name}${detail ? ` ${detail}` : ""}`, description, alternates: { canonical, languages: { en: `/products/${slug}`, sv: `/sv/products/${slug}`, "x-default": `/products/${slug}` } } };
+}
+
+export default async function Page({ params }: Props) {
+  const { locale, slug } = await params;
+  const product = getProductBySlug(slug);
+  if (!product || (locale !== "en" && locale !== "sv")) notFound();
+  return <ProductDetail locale={locale} product={product} />;
+}

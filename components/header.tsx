@@ -3,70 +3,51 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { trackEvent } from "../lib/analytics";
+import { localePath } from "../lib/locale-routes";
 import { HomeSectionLink } from "./home-section-link";
 import { LocaleLink } from "./locale-link";
 import { SurfaceImage } from "./surface-image";
-import { trackEvent } from "../lib/analytics";
-import { localePath } from "../lib/locale-routes";
 
 type Locale = "en" | "sv";
-
-const copy = {
-  en: { home: "Home", products: "Products", applications: "Applications", collections: "Collections", about: "About", buyers: "For buyers", contact: "Contact", quote: "Request a quote", open: "Open navigation", close: "Close navigation", menu: "Main navigation", note: "Porcelain & ceramic surfaces for professional buyers." },
-  sv: { home: "Hem", products: "Produkter", applications: "Användningsområden", collections: "Kollektioner", about: "Om oss", buyers: "För inköpare", contact: "Kontakt", quote: "Begär offert", open: "Öppna navigation", close: "Stäng navigation", menu: "Huvudnavigation", note: "Porslins- och keramikytor för professionella köpare." },
-};
-
+const copy = { en: { home: "Home", products: "Products", applications: "Applications", buyers: "For buyers", about: "About", contact: "Contact", quote: "Request a quote", open: "Open navigation", close: "Close navigation", productsMenu: "Products menu", productGroups: ["Products", "Size", "Finish", "Application"] }, sv: { home: "Hem", products: "Produkter", applications: "Användningsområden", buyers: "För inköpare", about: "Om oss", contact: "Kontakt", quote: "Begär offert", open: "Öppna navigation", close: "Stäng navigation", productsMenu: "Produktmeny", productGroups: ["Produkter", "Format", "Yta", "Användning"] } } as const;
 const ease = [0.76, 0, 0.24, 1] as const;
+const productLabel = (locale: Locale, label: string) => locale === "sv" ? ({ "Sweden Edit": "Sverigeurval", Indoor: "Inomhus", Outdoor: "Utomhus", "Large format": "Storformat", Facade: "Fasad", Stair: "Trappa", Pool: "Pool", Floor: "Golv", Wall: "Vägg" }[label] ?? label) : label;
 
 export function Header({ locale }: { locale: Locale }) {
-  const t = copy[locale];
-  const other = locale === "en" ? "sv" : "en";
-  const pathname = usePathname();
-  const homePath = localePath(locale);
+  const t = copy[locale], other = locale === "en" ? "sv" : "en", pathname = usePathname();
+  const homePath = localePath(locale), productsPath = localePath(locale, "/products"), quotePath = localePath(locale, "/request-quote");
   const isHomepage = pathname === homePath || pathname === `${homePath}/`;
-  const [isOpen, setIsOpen] = useState(false);
-  const [isDarkSurface, setIsDarkSurface] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLElement>(null);
-  const openedRef = useRef(false);
-
-  useEffect(() => {
-    let frame = 0;
-    const update = () => { frame = 0; const scene = document.elementFromPoint(window.innerWidth / 2, 48)?.closest<HTMLElement>("[data-header-tone]"); setIsDarkSurface(isHomepage && (window.scrollY < window.innerHeight || scene?.dataset.headerTone === "dark")); };
-    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
-    update(); window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); if (frame) window.cancelAnimationFrame(frame); };
-  }, [isHomepage]);
-
-  useEffect(() => { const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setIsOpen(false); }; window.addEventListener("keydown", closeOnEscape); return () => window.removeEventListener("keydown", closeOnEscape); }, []);
-  useEffect(() => {
-    if (!isOpen) { if (openedRef.current) buttonRef.current?.focus(); return; }
-    openedRef.current = true;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    menuRef.current?.querySelector<HTMLElement>("a[href]")?.focus();
-    return () => { document.body.style.overflow = originalOverflow; };
-  }, [isOpen]);
-
   const productSlug = pathname?.match(/^\/(?:sv\/)?products\/([^/]+)$/)?.[1];
-  const quoteHref = `${localePath(locale, "/request-quote")}${productSlug ? `?product=${encodeURIComponent(productSlug)}` : ""}`;
-  const navItems = [[t.home, "home"], [t.collections, "collections"], [t.applications, "applications"], [t.buyers, "buyers"], [t.about, "about"], [t.contact, "contact"]] as const;
-  const closeMenu = () => setIsOpen(false);
-  const trapFocus = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key !== "Tab") return;
-    const focusable = Array.from(menuRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []);
-    if (!focusable.length) return;
-    const first = focusable[0], last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-  };
+  const quoteHref = `${quotePath}${productSlug ? `?product=${encodeURIComponent(productSlug)}` : ""}`;
+  const [megaOpen, setMegaOpen] = useState(false), [mobileOpen, setMobileOpen] = useState(false), [isDarkSurface, setIsDarkSurface] = useState(false);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null), megaRef = useRef<HTMLDivElement>(null), mobileRef = useRef<HTMLElement>(null), menuButtonRef = useRef<HTMLButtonElement>(null);
+  const navItems = [[t.applications, "applications"], [t.buyers, "buyers"], [t.about, "about"], [t.contact, "contact"]] as const;
 
-  const closedTone = isDarkSurface ? "text-[#f2efe7] drop-shadow-[0_1px_10px_rgba(0,0,0,.65)]" : "bg-[#f2efe7]/90 text-[#1c211d] shadow-sm backdrop-blur-md";
-  const brandTone = isOpen ? "text-[#1c211d] lg:text-[#f2efe7]" : closedTone;
-  const actionTone = isOpen ? "text-[#1c211d]" : closedTone;
-  return <>
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-[110] h-0"><Link className={`pointer-events-auto fixed left-[clamp(1.25rem,2.4vw,3rem)] top-[clamp(1.125rem,2vw,2.25rem)] px-1 py-2 text-[1.3rem] font-semibold tracking-[-.07em] transition-colors duration-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-6 ${brandTone}`} href={homePath} style={{ color: isOpen ? undefined : isDarkSurface ? "#f2efe7" : undefined }}><span>TileCo</span></Link><div className={`pointer-events-auto fixed right-[clamp(1.25rem,2.4vw,3rem)] top-[clamp(1.125rem,2vw,2.25rem)] flex items-center gap-5 px-1 py-2 transition-colors duration-500 sm:gap-7 ${actionTone}`}><button aria-controls="site-navigation" aria-expanded={isOpen} aria-label={isOpen ? t.close : t.open} className="relative grid h-12 w-12 place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" onClick={() => setIsOpen((open) => { const next = !open; if (next) trackEvent("menu_opened", { locale, page: pathname || homePath, cta_location: "header" }); return next; })} ref={buttonRef} type="button"><span aria-hidden="true" className={`absolute h-px w-[30px] bg-current transition-transform duration-700 [transition-timing-function:cubic-bezier(.76,0,.24,1)] ${isOpen ? "translate-y-0 rotate-45" : "-translate-y-[8px]"}`} /><span aria-hidden="true" className={`absolute h-px w-[30px] bg-current transition-opacity duration-500 ${isOpen ? "opacity-0" : "opacity-100"}`} /><span aria-hidden="true" className={`absolute h-px w-[30px] bg-current transition-transform duration-700 [transition-timing-function:cubic-bezier(.76,0,.24,1)] ${isOpen ? "translate-y-0 -rotate-45" : "translate-y-[8px]"}`} /></button></div></header>
-    <AnimatePresence>{isOpen && <motion.nav animate={{ opacity: 1 }} aria-label={t.menu} aria-modal="true" className="fixed inset-0 z-[80] overflow-hidden" exit={{ opacity: 0 }} id="site-navigation" initial={{ opacity: 0 }} onKeyDown={trapFocus} ref={menuRef} role="dialog" transition={{ duration: 0.25 }}><div className="absolute inset-0 z-0 hidden bg-[#1c211d] lg:block"><SurfaceImage alt="" aria-hidden className="object-cover opacity-45" sizes="46vw" src="/images/tile-lobby-hero.webp" /><div className="absolute inset-0 bg-gradient-to-r from-[#1f2a23]/88 via-[#34483b]/72 to-[#69796b]/35" /></div><motion.div animate={{ x: 0 }} className="surface-light relative z-10 ml-auto flex min-h-[100dvh] w-full flex-col px-[clamp(1.25rem,5vw,7rem)] pb-10 pt-29 text-[#1c211d] lg:w-[54vw] lg:pt-34" exit={{ x: "100%" }} initial={{ x: "100%" }} transition={{ duration: 0.82, ease }}><div className="flex flex-1 flex-col justify-between"><div><p className="eyebrow mb-8 text-[#667263]">TileCo</p><div className="border-t border-[#1c211d]/18">{navItems.map(([label, section], index) => { const active = section === "home" && pathname === homePath; const className = `group flex items-center justify-between py-4 text-[1.7rem] leading-none tracking-[-.045em] transition-colors hover:text-[#667263] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 sm:text-3xl ${active ? "text-[#667263]" : ""}`; const arrow = <span aria-hidden="true" className="text-base opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">↗</span>; return <motion.div animate={{ opacity: 1, x: 0 }} className="border-b border-[#1c211d]/18" initial={{ opacity: 0, x: 16 }} key={label} transition={{ delay: 0.14 + index * 0.05, duration: 0.45, ease }}>{section === "home" ? <Link aria-current={active ? "page" : undefined} className={className} href={homePath} onClick={closeMenu}>{label}{arrow}</Link> : <HomeSectionLink className={className} locale={locale} onNavigate={closeMenu} section={section}>{label}{arrow}</HomeSectionLink>}</motion.div>; })}</div></div><motion.div animate={{ opacity: 1 }} className="mt-10 border-t border-[#1c211d]/18 pt-7" initial={{ opacity: 0 }} transition={{ delay: 0.45, duration: 0.45 }}><p className="max-w-xs text-sm leading-6 text-[#455047]">{t.note}</p><div className="mt-8 flex flex-wrap items-center gap-6"><LocaleLink className="text-sm font-bold uppercase tracking-[.12em] underline underline-offset-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5" locale={other} onClick={closeMenu}>{other.toUpperCase()}</LocaleLink><Link className="button button-dark" href={quoteHref} onClick={closeMenu}>{t.quote}<span className="arrow">↗</span></Link></div></motion.div></div></motion.div></motion.nav>}</AnimatePresence>
-  </>;
+  useEffect(() => { let frame = 0; const update = () => { frame = 0; const scene = document.elementFromPoint(window.innerWidth / 2, 48)?.closest<HTMLElement>("[data-header-tone]"); setIsDarkSurface(isHomepage && (window.scrollY < window.innerHeight || scene?.dataset.headerTone === "dark")); }; const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); }; update(); addEventListener("scroll", onScroll, { passive: true }); return () => { removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); }; }, [isHomepage]);
+  useEffect(() => { const close = (event: KeyboardEvent) => { if (event.key === "Escape") { setMegaOpen(false); setMobileOpen(false); } }; addEventListener("keydown", close); return () => removeEventListener("keydown", close); }, []);
+  useEffect(() => { const outside = (event: MouseEvent) => { if (megaRef.current && !megaRef.current.contains(event.target as Node)) setMegaOpen(false); }; addEventListener("mousedown", outside); return () => removeEventListener("mousedown", outside); }, []);
+  useEffect(() => { if (!mobileOpen) return; const overflow = document.body.style.overflow; document.body.style.overflow = "hidden"; mobileRef.current?.querySelector<HTMLElement>("a[href]")?.focus(); return () => { document.body.style.overflow = overflow; menuButtonRef.current?.focus(); }; }, [mobileOpen]);
+  useEffect(() => () => { if (hoverTimer.current) clearTimeout(hoverTimer.current); }, []);
+
+  const openMega = () => { if (hoverTimer.current) clearTimeout(hoverTimer.current); setMegaOpen(true); };
+  const closeMegaLater = () => { if (hoverTimer.current) clearTimeout(hoverTimer.current); hoverTimer.current = setTimeout(() => setMegaOpen(false), 160); };
+  const trapMobileFocus = (event: React.KeyboardEvent<HTMLElement>) => { if (event.key !== "Tab") return; const focusable = Array.from(mobileRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), summary") ?? []); if (!focusable.length) return; const first = focusable[0], last = focusable[focusable.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } };
+  const tone = isDarkSurface ? "text-[#f7f5ef]" : "bg-[#f5f1e8]/92 text-[#1c211d] shadow-sm backdrop-blur-md";
+  const desktopLink = "min-h-11 px-1 text-[.69rem] font-bold uppercase tracking-[.11em] transition-opacity hover:opacity-55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5";
+
+  return <><header className="fixed inset-x-0 top-0 z-[120] px-[clamp(1.25rem,2.4vw,3rem)] pt-[clamp(1.125rem,2vw,2.25rem)]"><div className={`mx-auto flex max-w-[1680px] items-center justify-between gap-6 px-1 py-2 transition-colors duration-500 ${tone}`}><Link className="text-[1.3rem] font-semibold tracking-[-.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-6" href={homePath}>TileCo</Link><nav aria-label="Primary navigation" className="hidden items-center gap-7 xl:flex"><Link className={desktopLink} href={homePath}>{t.home}</Link><div onMouseEnter={openMega} onMouseLeave={closeMegaLater} ref={megaRef}><button aria-controls="products-mega-menu" aria-expanded={megaOpen} className={desktopLink} onClick={() => { setMegaOpen(value => !value); trackEvent("menu_opened", { locale, page: pathname || homePath, cta_location: "header" }); }} type="button">{t.products}</button><MegaMenu locale={locale} onClose={() => setMegaOpen(false)} open={megaOpen} productsPath={productsPath} title={t.productsMenu} labels={t.productGroups}/></div>{navItems.map(([label, section]) => <HomeSectionLink className={desktopLink} key={section} locale={locale} section={section}>{label}</HomeSectionLink>)}</nav><div className="hidden items-center gap-5 xl:flex"><LocaleLink className={desktopLink} locale={other}>{other.toUpperCase()}</LocaleLink><Link className="button button-dark min-h-11" href={quoteHref}>{t.quote}<span aria-hidden="true" className="arrow">↗</span></Link></div><button aria-controls="mobile-navigation" aria-expanded={mobileOpen} aria-label={mobileOpen ? t.close : t.open} className="relative grid h-12 w-12 place-items-center xl:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" onClick={() => setMobileOpen(value => !value)} ref={menuButtonRef} type="button"><span aria-hidden="true" className={`absolute h-px w-[28px] bg-current transition-transform duration-500 ${mobileOpen ? "rotate-45" : "-translate-y-[7px]"}`} /><span aria-hidden="true" className={`absolute h-px w-[28px] bg-current transition-opacity duration-300 ${mobileOpen ? "opacity-0" : "opacity-100"}`} /><span aria-hidden="true" className={`absolute h-px w-[28px] bg-current transition-transform duration-500 ${mobileOpen ? "-rotate-45" : "translate-y-[7px]"}`} /></button></div></header><MobileMenu locale={locale} menuRef={mobileRef} navItems={navItems} onClose={() => setMobileOpen(false)} onKeyDown={trapMobileFocus} open={mobileOpen} productsPath={productsPath} quoteHref={quoteHref} t={t} other={other}/></>;
 }
+
+function MegaMenu({ labels, locale, onClose, open, productsPath, title }: { labels: readonly string[]; locale: Locale; onClose: () => void; open: boolean; productsPath: string; title: string }) {
+  const groups = [
+    [["Sweden Edit", ""], ["Indoor", "category=indoor"], ["Outdoor", "category=outdoor"], ["Large format", "category=large-format"], ["Facade", "category=facade"], ["Stair", "category=stair"], ["Pool", "category=pool"]],
+    [["60×60", "size=60%C3%9760%20cm"], ["60×120", "size=60%C3%97120%20cm"], ["75×150", "size=75%C3%97150%20cm"], ["80×120", "size=80%C3%97120%20cm"], ["80×160", "size=80%C3%97160%20cm"]],
+    [["Matt", "finish=Matt"], ["Rough Matt", "finish=Rough%20Matt"], ["Sugar Matt", "finish=Sugar%20Matt"]],
+    [["Indoor", "application=Indoor"], ["Floor", "application=Floor"], ["Wall", "application=Wall"], ["Outdoor", "application=Outdoor"], ["Facade", "application=Facade"], ["Stair", "application=Stair"], ["Pool", "application=Pool"]],
+  ] as const;
+  return <AnimatePresence>{open && <motion.div animate={{ opacity: 1, y: 0 }} aria-label={title} className="absolute left-[clamp(1.25rem,2.4vw,3rem)] right-[clamp(1.25rem,2.4vw,3rem)] top-[calc(100%+1rem)] z-[130] border border-[#203128]/14 bg-[#f5f1e8] text-[#203128]" exit={{ opacity: 0, y: -8 }} id="products-mega-menu" initial={{ opacity: 0, y: -8 }} role="region" transition={{ duration: .24, ease }}><div className="grid gap-8 p-8 xl:grid-cols-[repeat(4,minmax(0,1fr))_1.25fr] xl:p-10">{groups.map((links, index) => <div className="border-t border-[#203128]/15 pt-5" key={labels[index]}><p className="eyebrow text-[#667263]">{labels[index]}</p><div className="mt-5 grid gap-3">{links.map(([label, query]) => <Link className="group flex min-h-8 items-center justify-between text-sm transition-opacity hover:opacity-55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3" href={`${productsPath}${query ? `?${query}` : ""}`} key={label} onClick={onClose}>{productLabel(locale, label)}<span aria-hidden="true" className="opacity-0 transition-all group-hover:translate-x-1 group-hover:opacity-100">↗</span></Link>)}</div></div>)}<div className="relative min-h-[22rem] overflow-hidden bg-[#d8d3c6]"><SurfaceImage alt="Large-format porcelain in a TileCo hospitality setting" className="object-cover" sizes="26vw" src="/images/tile-lobby-hero.webp"/><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#162018]/75 to-transparent p-6 text-[#f7f5ef]"><p className="eyebrow text-white/70">TileCo</p><p className="display mt-3 text-3xl leading-none">Architectural surfaces, considered.</p></div></div></div></motion.div>}</AnimatePresence>;
+}
+
+const MobileMenu = ({ locale, menuRef, navItems, onClose, onKeyDown, open, productsPath, quoteHref, t, other }: { locale: Locale; menuRef: RefObject<HTMLElement | null>; navItems: readonly (readonly [string, string])[]; onClose: () => void; onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => void; open: boolean; productsPath: string; quoteHref: string; t: typeof copy.en | typeof copy.sv; other: Locale }) => <AnimatePresence>{open && <motion.nav animate={{ opacity: 1 }} aria-label="Mobile navigation" aria-modal="true" className="fixed inset-0 z-[115] overflow-y-auto bg-[#f5f1e8] px-6 pb-10 pt-28 text-[#203128] sm:px-10" exit={{ opacity: 0 }} id="mobile-navigation" initial={{ opacity: 0 }} onKeyDown={onKeyDown} ref={menuRef} role="dialog" transition={{ duration: .2 }}><div className="mx-auto max-w-2xl"><Link className="block border-t border-[#203128]/18 py-5 text-4xl tracking-[-.045em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" href={localePath(locale)} onClick={onClose}>{t.home}</Link><details className="border-t border-[#203128]/18"><summary className="flex min-h-16 cursor-pointer list-none items-center justify-between text-4xl tracking-[-.045em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">{t.products}<span aria-hidden="true">+</span></summary><div className="grid gap-3 pb-6 pl-1 text-base"><Link href={productsPath} onClick={onClose}>{productLabel(locale, "Sweden Edit")}</Link><Link href={`${productsPath}?category=indoor`} onClick={onClose}>{productLabel(locale, "Indoor")}</Link><Link href={`${productsPath}?category=outdoor`} onClick={onClose}>{productLabel(locale, "Outdoor")}</Link><Link href={`${productsPath}?category=large-format`} onClick={onClose}>{productLabel(locale, "Large format")}</Link></div></details>{navItems.map(([label, section]) => <HomeSectionLink className="block min-h-16 border-t border-[#203128]/18 py-5 text-4xl tracking-[-.045em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" key={section} locale={locale} onNavigate={onClose} section={section}>{label}</HomeSectionLink>)}<div className="mt-10 flex flex-wrap items-center gap-6 border-t border-[#203128]/18 pt-7"><LocaleLink className="min-h-11 text-sm font-bold uppercase tracking-[.12em] underline underline-offset-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5" locale={other} onClick={onClose}>{other.toUpperCase()}</LocaleLink><Link className="button button-dark" href={quoteHref} onClick={onClose}>{t.quote}<span aria-hidden="true" className="arrow">↗</span></Link></div></div></motion.nav>}</AnimatePresence>;

@@ -2,13 +2,21 @@
 
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { productBySlug, type Locale } from "../data/products";
+import { type Locale } from "../data/products";
+import { tileProductBySlug } from "../data/tile-products";
 import { submitInquiry } from "../lib/inquiry-client";
 import { trackEvent } from "../lib/analytics";
 import { SurfaceImage } from "./surface-image";
 
 type Errors = Record<string, string>;
 type SubmissionState = "idle" | "validating" | "submitting" | "success" | "error";
+type SelectedProduct = { name: string; image: string; category: string; sizes: string[]; finish: string | null };
+
+function selectedProductBySlug(slug: string): SelectedProduct | undefined {
+  const product = tileProductBySlug(slug);
+  if (!product) return undefined;
+  return { name: `${product.collection}${product.variant ? ` ${product.variant}` : ""}`, image: product.images.primary, category: product.category, sizes: product.marketingSize === "Not confirmed" ? [] : [product.marketingSize], finish: product.finish === "Not confirmed" ? null : product.finish };
+}
 
 const content = {
   en: {
@@ -47,7 +55,7 @@ const selectClass = `${inputClass} appearance-none`;
 export function QuoteForm({ locale }: { locale: Locale }) {
   const t = content[locale];
   const searchParams = useSearchParams();
-  const initialProduct = useMemo(() => productBySlug(searchParams.get("product") || ""), [searchParams]);
+  const initialProduct = useMemo(() => selectedProductBySlug(searchParams.get("product") || ""), [searchParams]);
   const [selectedProduct, setSelectedProduct] = useState(initialProduct);
   const [errors, setErrors] = useState<Errors>({});
   const [submissionState, setSubmissionState] = useState<SubmissionState>("idle");
@@ -78,7 +86,7 @@ export function QuoteForm({ locale }: { locale: Locale }) {
     if (Object.keys(nextErrors).length) { setSubmissionState("idle"); focusFirstInvalidField(form, nextErrors); return; }
     setSubmissionState("submitting");
     trackEvent("quote_submitted", { locale, page: window.location.pathname, product: selectedProduct?.name, form_type: "quote" });
-    const values = new FormData(form); const detailLines = [String(values.get("details") || "").trim(), `Interest: ${String(values.get("interest") || "").trim()}`, `Quantity: ${String(values.get("quantity") || "").trim()} ${String(values.get("unit") || "").trim()}`, `Destination: ${String(values.get("destinationCountry") || "").trim()} ${String(values.get("destination") || "").trim()}`].filter(Boolean).join("\n"); try { await submitInquiry({ companyName: values.get("companyName"), contactPerson: values.get("contactPerson"), email: values.get("email"), phone: values.get("phone"), subject: "Wholesale / project inquiry", message: detailLines || "Quote request", inquiryType: "wholesale", selectedCollection: selectedProduct?.name ?? "", currentPage: window.location.pathname + window.location.search, locale }); form.reset(); setSelectedProduct(undefined); trackEvent("quote_success", { locale, page: window.location.pathname, product: selectedProduct?.name, form_type: "quote" }); setSubmissionState("success"); } catch { trackEvent("quote_error", { locale, page: window.location.pathname, product: selectedProduct?.name, form_type: "quote" }); setSubmissionState("error"); }
+    const values = new FormData(form); const detailLines = [String(values.get("details") || "").trim(), `Interest: ${String(values.get("interest") || "").trim()}`, `Quantity: ${String(values.get("quantity") || "").trim()} ${String(values.get("unit") || "").trim()}`, `Destination: ${String(values.get("destinationCountry") || "").trim()} ${String(values.get("destination") || "").trim()}`].filter(Boolean).join("\n"); const isSample = searchParams.get("inquiry") === "sample"; const productContext = selectedProduct ? `${selectedProduct.name}${selectedProduct.sizes[0] ? ` — ${selectedProduct.sizes[0]}` : ""}${selectedProduct.finish ? ` · ${selectedProduct.finish}` : ""}` : ""; const subject = productContext ? `${isSample ? "Sample request" : "Quote request"} — ${productContext}` : "Wholesale / project inquiry"; try { await submitInquiry({ companyName: values.get("companyName"), contactPerson: values.get("contactPerson"), email: values.get("email"), phone: values.get("phone"), subject, message: detailLines || subject, inquiryType: isSample ? "sample" : "wholesale", selectedCollection: selectedProduct?.name ?? "", currentPage: window.location.pathname + window.location.search, locale }); form.reset(); setSelectedProduct(undefined); trackEvent("quote_success", { locale, page: window.location.pathname, product: selectedProduct?.name, form_type: "quote" }); setSubmissionState("success"); } catch { trackEvent("quote_error", { locale, page: window.location.pathname, product: selectedProduct?.name, form_type: "quote" }); setSubmissionState("error"); }
   };
 
   const describedBy = (id: string) => errors[id] ? `${id}-error` : undefined;

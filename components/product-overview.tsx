@@ -12,8 +12,8 @@ const copy = { en: { eyebrow: "The Sweden Edit", title: "Surfaces selected for N
 const href = (locale: Locale, path: string) => `${locale === "sv" ? "/sv" : ""}${path}`;
 const rank = (p: TileProduct) => ({ A: 0, B: 10, C: 20 }[p.swedenPriority] + (p.marketingSize === "60×60 cm" ? 0 : p.marketingSize === "60×120 cm" ? 1 : p.category === "outdoor" ? 2 : p.category === "large-format" ? 3 : 4));
 
-export function ProductOverview({ locale, filters: routeFilters }: { locale: Locale; filters?: { type?: string; application?: string; size?: string; category?: string } }) {
-  const initialFilters: Filters = { ...blank, size: routeFilters?.size ?? "", category: routeFilters?.category ?? (routeFilters?.type === "Outdoor" ? "outdoor" : ""), application: routeFilters?.application ?? "" };
+export function ProductOverview({ locale, filters: routeFilters }: { locale: Locale; filters?: { type?: string; application?: string; size?: string; category?: string; finish?: string } }) {
+  const initialFilters: Filters = { ...blank, size: routeFilters?.size ?? "", finish: routeFilters?.finish ?? "", category: routeFilters?.category ?? (routeFilters?.type === "Outdoor" ? "outdoor" : ""), application: routeFilters?.application ?? "" };
   const t = copy[locale], [mode, setMode] = useState<"edit" | "all">("edit"), [query, setQuery] = useState(""), [filters, setFilters] = useState<Filters>(initialFilters), [open, setOpen] = useState(false);
   const source = mode === "edit" ? swedenEditProducts : tileProducts;
   const options = useMemo(() => ({ size: unique(source.map(p => p.marketingSize).filter(v => v !== "Not confirmed")), finish: unique(source.map(p => p.finish).filter(v => v !== "Not confirmed")), category: unique(source.map(p => p.category)), tone: unique(source.map(p => p.tone).filter((v): v is string => Boolean(v))), application: unique(source.flatMap(p => p.applications)) }), [source]);

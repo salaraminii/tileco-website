@@ -72,3 +72,21 @@ export const tileProducts: TileProduct[] = [
 
 export const swedenEditProducts = tileProducts.filter((product) => product.swedenEdit);
 export const tileProductBySlug = (slug: string) => tileProducts.find((product) => product.slug === slug);
+export const getProductBySlug = tileProductBySlug;
+
+export function getRelatedProducts(product: TileProduct, limit = 4) {
+  return tileProducts
+    .filter((candidate) => candidate.slug !== product.slug)
+    .map((candidate) => ({
+      candidate,
+      score: (candidate.marketingSize === product.marketingSize ? 8 : 0)
+        + (candidate.finish === product.finish ? 4 : 0)
+        + (candidate.tone && candidate.tone === product.tone ? 2 : 0)
+        + (candidate.category === product.category ? 2 : 0)
+        + (candidate.swedenEdit ? 1 : 0),
+    }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || a.candidate.collection.localeCompare(b.candidate.collection))
+    .slice(0, limit)
+    .map(({ candidate }) => candidate);
+}
