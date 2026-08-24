@@ -19,8 +19,8 @@ import { ShopByLook } from "./shop-by-look";
 
 type Locale = "en" | "sv";
 const copy = {
-  en: { featuredLabel: "05 — Featured porcelain", featured: "Large format. Quietly exact.", featuredText: "A considered porcelain palette for hospitality and commercial interiors — from textured walls to high-performance floors.", allProducts: "View all products" },
-  sv: { featuredLabel: "05 — Utvalt porslin", featured: "Storformat. Exakt i det tysta.", featuredText: "En genomtänkt porslinspalett för hotell och kommersiella interiörer — från texturerade väggar till högpresterande golv.", allProducts: "Visa alla produkter" },
+  en: { featuredLabel: "Featured porcelain", featured: "Large format. Quietly exact.", featuredText: "A considered porcelain palette for hospitality and commercial interiors — from textured walls to high-performance floors.", allProducts: "View all products" },
+  sv: { featuredLabel: "Utvalt porslin", featured: "Storformat. Exakt i det tysta.", featuredText: "En genomtänkt porslinspalett för hotell och kommersiella interiörer — från texturerade väggar till högpresterande golv.", allProducts: "Visa alla produkter" },
 } as const;
 const imageAlt = { en: { hospitality: "Textured ceramic walls and porcelain floor tiles in a hospitality interior" }, sv: { hospitality: "Texturerade keramikväggar och porslinsgolv i en hotellmiljö" } };
 
@@ -36,8 +36,7 @@ export function HomePage({ locale }: { locale: Locale }) {
     <TransitionLine />
     <AboutSection locale={locale}/>
     <TransitionLine />
-    <CurtainTransition distance="150svh"><FeaturedPorcelain alt={alt.hospitality} allProducts={t.allProducts} featured={t.featured} label={t.featuredLabel} locale={locale} text={t.featuredText}/></CurtainTransition>
-    <ProfessionalBuyersSection locale={locale}/>
+    <CurtainTransition distance="150svh"><FeaturedPorcelain alt={alt.hospitality} allProducts={t.allProducts} featured={t.featured} label={t.featuredLabel} locale={locale} text={t.featuredText}/><ProfessionalBuyersSection locale={locale}/></CurtainTransition>
     <ArchitecturalInspirationSection locale={locale}/>
     <PurchasingProcessSection locale={locale}/>
     <CommercialCtaSection locale={locale}/>

@@ -6,8 +6,8 @@ import { SurfaceImage } from "./surface-image";
 type Locale = "en" | "sv";
 
 const copy = {
-  en: { eyebrow: "02 — The Sweden Edit", title: "A restrained palette for Nordic spaces.", text: "Selected porcelain surfaces in warm neutrals, soft greys and architectural formats.", badge: "Sweden Edit", cta: "Explore the Sweden Edit", finishOnRequest: "Finish on request" },
-  sv: { eyebrow: "02 — Sverigeurvalet", title: "Ett återhållsamt urval för nordiska miljöer.", text: "Utvalda porslinsytor i varma neutrala toner, mjuka grå nyanser och arkitektoniska format.", badge: "Sverigeurval", cta: "Utforska Sverigeurvalet", finishOnRequest: "Yta på begäran" },
+  en: { eyebrow: "The Sweden Edit", title: "A restrained palette for Nordic spaces.", text: "Selected porcelain surfaces in warm neutrals, soft greys and architectural formats.", badge: "Sweden Edit", cta: "Explore the Sweden Edit", finishOnRequest: "Finish on request" },
+  sv: { eyebrow: "Sverigeurvalet", title: "Ett återhållsamt urval för nordiska miljöer.", text: "Utvalda porslinsytor i varma neutrala toner, mjuka grå nyanser och arkitektoniska format.", badge: "Sverigeurval", cta: "Utforska Sverigeurvalet", finishOnRequest: "Yta på begäran" },
 } as const;
 
 const neutralVariants = new Set(["Light Cream", "Cream", "Silver", "Gray", "Cream Rocky", "Silver Rocky"]);
