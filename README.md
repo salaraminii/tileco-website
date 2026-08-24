@@ -25,7 +25,7 @@ pnpm dev
 
 ## TileCo Admin / Supabase
 
-Part 1 provides a secure foundation only. The public site still reads its existing static data and no `/admin` dashboard has been created.
+Parts 1–2 provide a secure foundation and a minimal protected sign-in shell. The public site still reads its existing static data; no product editing dashboard has been created.
 
 Add these values to `.env.local` when a Supabase project is ready:
 
@@ -37,4 +37,4 @@ SUPABASE_SECRET_KEY=...
 
 The Supabase secret key is server-only and must never be exposed through a `NEXT_PUBLIC_` variable or client component. The browser and server session clients use the publishable key; the maintenance-only secret-key client is isolated in `lib/supabase/service.ts`.
 
-Before Admin Part 2, create a Supabase project, apply the schema and RLS design in `docs/admin/DATABASE-SCHEMA.md`, configure the three storage buckets, and decide which authenticated accounts may administer TileCo. The planned static-to-database rollout is documented in `docs/admin/MIGRATION-PLAN.md`.
+To activate the private sign-in shell, follow the exact [Supabase setup guide](docs/admin/SUPABASE-SETUP.md). The planned static-to-database rollout is documented in `docs/admin/MIGRATION-PLAN.md`.

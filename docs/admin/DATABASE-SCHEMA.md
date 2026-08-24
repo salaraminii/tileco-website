@@ -1,6 +1,6 @@
 # TileCo Admin database schema
 
-This is the planned Supabase schema for the future private TileCo admin. It is documentation only in Part 1: no tables, rows, storage objects, or public website reads have been created.
+The executable schema is in `supabase/migrations/20260824150000_tileco_admin_foundation.sql`. It creates no rows and does not change public website reads until you apply it in Supabase.
 
 ## Conventions
 

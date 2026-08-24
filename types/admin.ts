@@ -7,7 +7,7 @@ export type ProductRow = {
   id: string;
   slug: string;
   brand: string | null;
-  collection: string;
+  collection: string | null;
   variant: string | null;
   category: string | null;
   marketing_size: string | null;
@@ -19,8 +19,8 @@ export type ProductRow = {
   body: string | null;
   tone: string | null;
   look: string | null;
-  applications: string[] | null;
-  colors: string[] | null;
+  applications: string[];
+  colors: string[];
   face_count: number | null;
   sweden_priority: string | null;
   sweden_edit: boolean;
@@ -51,8 +51,8 @@ export type ProductImageRow = {
   id: string;
   product_id: string;
   role: ProductImageRole;
-  url: string;
-  storage_path: string;
+  url: string | null;
+  storage_path: string | null;
   alt_en: string | null;
   alt_sv: string | null;
   sort_order: number;
@@ -66,14 +66,15 @@ export type ProductDocumentRow = {
   product_id: string;
   type: ProductDocumentType;
   title: string;
-  file_url: string;
-  storage_path: string;
+  file_url: string | null;
+  storage_path: string | null;
   language: DocumentLanguage;
   created_at: string;
 };
 
 export type WebsiteSettingsRow = {
   id: string;
+  singleton: boolean;
   company_name: string;
   company_email: string | null;
   company_phone: string | null;
@@ -82,6 +83,7 @@ export type WebsiteSettingsRow = {
   facebook_url: string | null;
   default_meta_title: string | null;
   default_meta_description: string | null;
+  created_at: string;
   updated_at: string;
 };
 
@@ -95,6 +97,8 @@ export type TeamMemberRow = {
   image_url: string | null;
   sort_order: number;
   active: boolean;
+  created_at: string;
+  updated_at: string;
 };
 
 export type ContentBlockRow = {
@@ -110,7 +114,13 @@ export type ContentBlockRow = {
   updated_at: string;
 };
 
-type Row = ProductRow | ProductImageRow | ProductDocumentRow | WebsiteSettingsRow | TeamMemberRow | ContentBlockRow;
+export type AdminUserRow = {
+  user_id: string;
+  role: "admin" | "editor";
+  created_at: string;
+};
+
+type Row = ProductRow | ProductImageRow | ProductDocumentRow | WebsiteSettingsRow | TeamMemberRow | ContentBlockRow | AdminUserRow;
 
 /** A hand-authored temporary shape that can be replaced by Supabase-generated types later. */
 export type AdminDatabase = {
@@ -122,6 +132,7 @@ export type AdminDatabase = {
       website_settings: { Row: WebsiteSettingsRow; Insert: Partial<WebsiteSettingsRow>; Update: Partial<WebsiteSettingsRow>; Relationships: [] };
       team_members: { Row: TeamMemberRow; Insert: Partial<TeamMemberRow>; Update: Partial<TeamMemberRow>; Relationships: [] };
       content_blocks: { Row: ContentBlockRow; Insert: Partial<ContentBlockRow>; Update: Partial<ContentBlockRow>; Relationships: [] };
+      admin_users: { Row: AdminUserRow; Insert: Partial<AdminUserRow>; Update: Partial<AdminUserRow>; Relationships: [] };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

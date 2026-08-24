@@ -12,6 +12,11 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(destination, 308);
   }
 
+  // The private admin area is a root App Router route, not a public locale route.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return NextResponse.next();
+  }
+
   const requestHeaders = new Headers(request.headers);
   const isSwedish = pathname === "/sv" || pathname.startsWith("/sv/");
   requestHeaders.set("x-site-locale", isSwedish ? "sv" : "en");
