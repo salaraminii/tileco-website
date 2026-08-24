@@ -2,6 +2,7 @@ export type TileCategory = "indoor" | "outdoor" | "large-format" | "facade" | "s
 export type SwedenPriority = "A" | "B" | "C";
 export type TileFinish = "Matt" | "Silky Matt" | "Rough Matt" | "Sugar Matt" | "Nano Polish" | "Crystal Polish" | "Matt-Spray" | "Trans" | "Not confirmed";
 export type MerchandisingTag = "core" | "large-format" | "outdoor-20mm" | "warm-neutral" | "grey-neutral" | "marble" | "architectural";
+export type ProductImageQuality = "high" | "medium" | "low";
 
 export type TileProduct = {
   id: string;
@@ -29,55 +30,36 @@ export type TileProduct = {
   technical: { waterAbsorption: string | null; slipResistance: string | null; frostResistance: string | null; breakingStrength: string | null; abrasionResistance: string | null; chemicalResistance: string | null; stainResistance: string | null; };
   packing: { piecesPerBox: number | null; sqmPerBox: number | null; boxWeightKg: number | null; boxesPerPallet: number | null; sqmPerPallet: number | null; };
   documents: { technicalSheet: string | null; dop: string | null; ce: string | null; other: string[]; };
-  images: { primary: string; detail?: string; secondary?: string; sample?: string; faces?: string[]; };
+  images: { card?: string; primary: string; detail?: string; secondary?: string; sample?: string; faces?: string[]; imageQuality: ProductImageQuality; };
 };
 
 const emptyTechnical: TileProduct["technical"] = { waterAbsorption: null, slipResistance: null, frostResistance: null, breakingStrength: null, abrasionResistance: null, chemicalResistance: null, stainResistance: null };
 const emptyPacking: TileProduct["packing"] = { piecesPerBox: null, sqmPerBox: null, boxWeightKg: null, boxesPerPallet: null, sqmPerPallet: null };
 const emptyDocuments: TileProduct["documents"] = { technicalSheet: null, dop: null, ce: null, other: [] };
 const productImageRoot = "/images/products";
-const productPlaceholder = `${productImageRoot}/product-placeholder.webp`;
-const materialFaces = (folder: string): TileProduct["images"] => ({
+const productPlaceholder: TileProduct["images"] = { card: `${productImageRoot}/product-placeholder-card.webp`, primary: `${productImageRoot}/product-placeholder.webp`, imageQuality: "medium" };
+const materialImages = (folder: string, imageQuality: ProductImageQuality, hasDetail = false): TileProduct["images"] => ({
+  card: `${productImageRoot}/${folder}/card.webp`,
   primary: `${productImageRoot}/${folder}/primary.webp`,
-  detail: `${productImageRoot}/${folder}/face-01.webp`,
-  secondary: `${productImageRoot}/${folder}/face-02.webp`,
-  faces: [`${productImageRoot}/${folder}/face-01.webp`, `${productImageRoot}/${folder}/face-02.webp`],
+  ...(hasDetail ? { detail: `${productImageRoot}/${folder}/detail.webp` } : {}),
+  imageQuality,
 });
 
 // Verified assets are assigned only where the current TileCo SKU is a trustworthy match.
 // Every other SKU deliberately receives the neutral TileCo placeholder rather than a visually similar product.
 const verifiedProductImages: Record<string, TileProduct["images"]> = {
-  avisa: { primary: `${productImageRoot}/avisa/primary.webp` },
-  dayan: materialFaces("dayan"),
-  melina: { primary: `${productImageRoot}/melina/primary.webp` },
-  "mateo-light-cream": materialFaces("mateo/light-cream"),
-  "natali-cream": materialFaces("natali/cream"),
-  "prato-a1": materialFaces("prato/a1"),
-  "anison-silver": materialFaces("anison/silver"),
-  "anison-gray": materialFaces("anison/gray"),
-  "london-cream": materialFaces("london/cream"),
-  "london-gray": materialFaces("london/gray"),
-  "sanches-silver": materialFaces("sanches/silver"),
-  "sanches-gray": materialFaces("sanches/gray"),
-  "tokyo-gray": materialFaces("tokyo/gray"),
-  "pietra-a1": materialFaces("pietra/a1"),
-  "pietra-a2": materialFaces("pietra/a2"),
-  "pietra-a4": materialFaces("pietra/a4"),
-  "raphael-cream": materialFaces("raphael/cream"),
-  "raphael-silver": materialFaces("raphael/silver"),
-  "raphael-gray": materialFaces("raphael/gray"),
-  "raphael-grafito": materialFaces("raphael/grafito"),
-  "zagalo-cream-rocky": materialFaces("zagalo/cream-rocky"),
-  "zagalo-silver-rocky": materialFaces("zagalo/silver-rocky"),
-  "zagalo-grafito-rocky": materialFaces("zagalo/grafito-rocky"),
-  "tokyo-cream-75-150-cm": materialFaces("tokyo/cream-75-150"),
-  "tokyo-silver-75-150-cm": materialFaces("tokyo/silver-75-150"),
-  "tokyo-beige-80-120-cm": materialFaces("tokyo/beige-80-120"),
-  "calacatta-gold-80-160-cm": materialFaces("calacatta/gold-80-160"),
-  "falcon-cream-80-160-cm": materialFaces("falcon/cream-80-160"),
+  avisa: materialImages("avisa", "high"), dayan: materialImages("dayan", "low"), melina: materialImages("melina", "high"),
+  "mateo-light-cream": materialImages("mateo/light-cream", "low"), "natali-cream": materialImages("natali/cream", "low"), "prato-a1": materialImages("prato/a1", "low"),
+  "anison-silver": materialImages("anison/silver", "low"), "anison-gray": materialImages("anison/gray", "low"), "london-cream": materialImages("london/cream", "low"), "london-gray": materialImages("london/gray", "low"),
+  "sanches-silver": materialImages("sanches/silver", "medium"), "sanches-gray": materialImages("sanches/gray", "medium"), "tokyo-gray": materialImages("tokyo/gray", "medium"),
+  "pietra-a1": materialImages("pietra/a1", "low"), "pietra-a2": materialImages("pietra/a2", "low"), "pietra-a4": materialImages("pietra/a4", "low"),
+  "raphael-cream": materialImages("raphael/cream", "low"), "raphael-silver": materialImages("raphael/silver", "low"), "raphael-gray": materialImages("raphael/gray", "low"), "raphael-grafito": materialImages("raphael/grafito", "low"),
+  "zagalo-cream-rocky": materialImages("zagalo/cream-rocky", "low"), "zagalo-silver-rocky": materialImages("zagalo/silver-rocky", "low"), "zagalo-grafito-rocky": materialImages("zagalo/grafito-rocky", "low"),
+  "tokyo-cream-75-150-cm": materialImages("tokyo/cream-75-150", "medium", true), "tokyo-silver-75-150-cm": materialImages("tokyo/silver-75-150", "medium", true), "tokyo-beige-80-120-cm": materialImages("tokyo/beige-80-120", "low"),
+  "calacatta-gold-80-160-cm": materialImages("calacatta/gold-80-160", "medium"), "falcon-cream-80-160-cm": materialImages("falcon/cream-80-160", "medium"),
 };
 
-const imagesFor = (slug: string): TileProduct["images"] => verifiedProductImages[slug] ?? { primary: productPlaceholder };
+const imagesFor = (slug: string): TileProduct["images"] => verifiedProductImages[slug] ?? productPlaceholder;
 
 type ProductInput = Omit<TileProduct, "id" | "brand" | "technical" | "packing" | "documents" | "images" | "featured" | "swedenEdit">;
 const tile = (input: ProductInput): TileProduct => ({ id: `tileco-${input.slug}`, brand: "TileCo", featured: input.swedenPriority === "A", swedenEdit: input.swedenPriority === "A", technical: { ...emptyTechnical }, packing: { ...emptyPacking }, documents: { ...emptyDocuments, other: [] }, images: imagesFor(input.slug), ...input });
