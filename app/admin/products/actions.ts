@@ -11,8 +11,9 @@ const statuses = new Set<ProductStatus>(["draft", "published", "archived"]);
 const imageRoles = new Set<ProductImageRole>(["card", "primary", "detail", "gallery", "sample"]);
 const documentTypes = new Set<ProductDocumentType>(["technical_sheet", "dop", "ce", "test_report", "packing", "catalogue", "other"]);
 const documentLanguages = new Set<DocumentLanguage>(["en", "sv", "both", "neutral"]);
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
+const imageMimeTypes = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
 
 const text = (formData: FormData, name: string) => {
   const value = String(formData.get(name) ?? "").trim();
@@ -66,43 +67,71 @@ export async function changeProductStatus(id: string, status: ProductStatus) {
   revalidatePath("/admin/products"); revalidatePath(`/admin/products/${id}`);
 }
 
-export async function uploadProductImage(id: string, formData: FormData) {
-  await requireAdmin();
-  const file = formData.get("file"); const role = text(formData, "role");
-  if (!(file instanceof File) || file.size === 0 || !role || !imageRoles.has(role as ProductImageRole)) redirect(`/admin/products/${id}?error=Choose+a+valid+image+and+role`);
-  if (!file.type.startsWith("image/") || file.size > MAX_IMAGE_BYTES) redirect(`/admin/products/${id}?error=Images+must+be+image+files+under+8+MB`);
-  let dimensions: { width: number | null; height: number | null };
-  try {
-    const metadata = await sharp(Buffer.from(await file.arrayBuffer())).metadata();
-    dimensions = { width: metadata.width ?? null, height: metadata.height ?? null };
-  } catch {
-    redirect(`/admin/products/${id}?error=The+uploaded+file+is+not+a+valid+image`);
-  }
-  const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "image";
-  const storagePath = `${id}/${crypto.randomUUID()}.${extension}`;
+async function applyImageRole(productId: string, imageId: string, role: ProductImageRole) {
   const supabase = await createClient();
-  const { error: uploadError } = await supabase.storage.from("product-images").upload(storagePath, file, { contentType: file.type, upsert: false });
-  if (uploadError) redirect(`/admin/products/${id}?error=Image+upload+failed`);
-  const { error } = await supabase.from("product_images").insert({ product_id: id, role: role as ProductImageRole, storage_path: storagePath, alt_en: text(formData, "alt_en"), alt_sv: text(formData, "alt_sv"), sort_order: number(formData, "sort_order") ?? 0, width: dimensions.width, height: dimensions.height });
-  if (error) { await supabase.storage.from("product-images").remove([storagePath]); redirect(`/admin/products/${id}?error=Image+record+could+not+be+saved`); }
+  if (role !== "gallery") {
+    const { error: demoteError } = await supabase.from("product_images").update({ role: "gallery" }).eq("product_id", productId).eq("role", role).neq("id", imageId);
+    if (demoteError) throw new Error("Unable to update the existing image role.");
+  }
+  const { error } = await supabase.from("product_images").update({ role }).eq("id", imageId).eq("product_id", productId);
+  if (error) throw new Error("Unable to save the image role.");
+}
+
+export async function uploadProductImages(id: string, formData: FormData) {
+  await requireAdmin();
+  const files = formData.getAll("files").filter((value): value is File => value instanceof File && value.size > 0);
+  const role = text(formData, "role");
+  if (!files.length || !role || !imageRoles.has(role as ProductImageRole)) redirect(`/admin/products/${id}?error=Choose+at+least+one+valid+image+and+role`);
+  if (files.some((file) => !imageMimeTypes.has(file.type) || file.size > MAX_IMAGE_BYTES)) redirect(`/admin/products/${id}?error=Images+must+be+JPEG%2C+PNG%2C+or+WebP+files+under+10+MB`);
+  if (role !== "gallery" && files.length > 1) redirect(`/admin/products/${id}?error=Upload+one+file+at+a+time+for+Card%2C+Primary%2C+Detail%2C+or+Sample`);
+  const supabase = await createClient();
+  const uploadedPaths: string[] = [];
+  const insertedImageIds: string[] = [];
+  try {
+    for (const file of files) {
+      const metadata = await sharp(Buffer.from(await file.arrayBuffer())).metadata();
+      const extension = imageMimeTypes.get(file.type)!;
+      const safeName = file.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "image";
+      const storagePath = `products/${id}/${crypto.randomUUID()}-${safeName}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("product-images").upload(storagePath, file, { contentType: file.type, upsert: false });
+      if (uploadError) throw new Error("Image upload failed.");
+      uploadedPaths.push(storagePath);
+      const { data: image, error: insertError } = await supabase.from("product_images").insert({ product_id: id, role: role as ProductImageRole, storage_path: storagePath, alt_en: text(formData, "alt_en"), alt_sv: text(formData, "alt_sv"), sort_order: number(formData, "sort_order") ?? 0, width: metadata.width ?? null, height: metadata.height ?? null }).select("id").single();
+      if (insertError) throw new Error("Image record could not be saved.");
+      insertedImageIds.push(image.id);
+      await applyImageRole(id, image.id, role as ProductImageRole);
+    }
+  } catch {
+    if (insertedImageIds.length) await supabase.from("product_images").delete().in("id", insertedImageIds).eq("product_id", id);
+    if (uploadedPaths.length) await supabase.storage.from("product-images").remove(uploadedPaths);
+    redirect(`/admin/products/${id}?error=Image+upload+failed.+No+new+image+records+were+kept`);
+  }
   revalidatePath(`/admin/products/${id}`);
+  revalidatePath("/admin/media");
 }
 
 export async function updateProductImage(id: string, imageId: string, formData: FormData) {
   await requireAdmin();
   const role = text(formData, "role");
   if (!role || !imageRoles.has(role as ProductImageRole)) redirect(`/admin/products/${id}?error=Invalid+image+role`);
-  await (await createClient()).from("product_images").update({ role: role as ProductImageRole, alt_en: text(formData, "alt_en"), alt_sv: text(formData, "alt_sv"), sort_order: number(formData, "sort_order") ?? 0 }).eq("id", imageId).eq("product_id", id);
-  revalidatePath(`/admin/products/${id}`);
+  const supabase = await createClient();
+  const { error } = await supabase.from("product_images").update({ alt_en: text(formData, "alt_en"), alt_sv: text(formData, "alt_sv"), sort_order: number(formData, "sort_order") ?? 0 }).eq("id", imageId).eq("product_id", id);
+  if (error) redirect(`/admin/products/${id}?error=Image+metadata+could+not+be+saved`);
+  try { await applyImageRole(id, imageId, role as ProductImageRole); } catch { redirect(`/admin/products/${id}?error=Image+role+could+not+be+saved`); }
+  revalidatePath(`/admin/products/${id}`); revalidatePath("/admin/media");
 }
 
 export async function deleteProductImage(id: string, imageId: string) {
   await requireAdmin();
   const supabase = await createClient();
   const { data } = await supabase.from("product_images").select("storage_path").eq("id", imageId).eq("product_id", id).maybeSingle();
-  await supabase.from("product_images").delete().eq("id", imageId).eq("product_id", id);
-  if (data?.storage_path) await supabase.storage.from("product-images").remove([data.storage_path]);
-  revalidatePath(`/admin/products/${id}`);
+  const { error } = await supabase.from("product_images").delete().eq("id", imageId).eq("product_id", id);
+  if (error) redirect(`/admin/products/${id}?error=Image+record+could+not+be+deleted`);
+  if (data?.storage_path?.startsWith(`products/${id}/`)) {
+    const { error: storageError } = await supabase.storage.from("product-images").remove([data.storage_path]);
+    if (storageError) redirect(`/admin/products/${id}?error=Image+record+was+removed%2C+but+the+storage+file+could+not+be+deleted`);
+  }
+  revalidatePath(`/admin/products/${id}`); revalidatePath("/admin/media");
 }
 
 export async function uploadProductDocument(id: string, formData: FormData) {
