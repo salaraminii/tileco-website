@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "../../../../components/product-detail";
-import { getPublicProductBySlug, getRelatedPublicProducts } from "../../../../lib/cms/products";
+import { getPublicProductBySlug, getPublicProductFamily, getRelatedPublicProducts } from "../../../../lib/cms/products";
 import { getPreviewProductBySlug } from "../../../../lib/cms/products";
 import { draftMode } from "next/headers";
 import { getAdminIdentity } from "../../../../lib/admin/auth";
@@ -43,6 +43,6 @@ export default async function Page({ params }: Props) {
   const { locale, slug } = await params;
   const product = await productForRequest(slug);
   if (!product || (locale !== "en" && locale !== "sv")) notFound();
-  const relatedProducts = await getRelatedPublicProducts(product);
-  return <ProductDetail locale={locale} product={product} relatedProducts={relatedProducts} />;
+  const [relatedProducts, familyProducts] = await Promise.all([getRelatedPublicProducts(product), getPublicProductFamily(product)]);
+  return <ProductDetail familyProducts={familyProducts} locale={locale} product={product} relatedProducts={relatedProducts} />;
 }

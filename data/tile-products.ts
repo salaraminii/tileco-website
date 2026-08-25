@@ -7,6 +7,7 @@ export type ProductImageQuality = "high" | "medium" | "low";
 export type TileProduct = {
   id: string;
   slug: string;
+  familyKey: string;
   brand: "TileCo";
   collection: string;
   variant?: string;
@@ -38,6 +39,9 @@ const emptyTechnical: TileProduct["technical"] = { waterAbsorption: null, slipRe
 const emptyPacking: TileProduct["packing"] = { piecesPerBox: null, sqmPerBox: null, boxWeightKg: null, boxesPerPallet: null, sqmPerPallet: null };
 const emptyDocuments: TileProduct["documents"] = { technicalSheet: null, dop: null, ce: null, other: [] };
 const productImageRoot = "/images/products";
+const familyKeyBySlug: Record<string, string> = {
+  "anison-silver": "anison", "anison-gray": "anison", "cafu-silver": "cafu", "cafu-gray": "cafu", "cafu-grafito": "cafu", "london-gray": "london", "london-cream": "london", "marrica-silver": "marrica", "marrica-gray": "marrica", "marrica-grafito": "marrica", "sanches-silver": "sanches", "sanches-gray": "sanches", "pietra-a1": "pietra", "pietra-a2": "pietra", "pietra-a4": "pietra", "raphael-cream": "raphael", "raphael-silver": "raphael", "raphael-gray": "raphael", "raphael-grafito": "raphael", "zagalo-cream-rocky": "zagalo", "zagalo-silver-rocky": "zagalo", "zagalo-grafito-rocky": "zagalo", "tokyo-silver": "tokyo", "tokyo-gray": "tokyo", "tokyo-cream-75-150-cm": "tokyo", "tokyo-silver-75-150-cm": "tokyo", "tokyo-beige-80-120-cm": "tokyo", "kanzas-silver": "kanzas", "kanzas-silver-80-160-cm": "kanzas", "kanzas-cream-80-160-cm": "kanzas", "kanzas-grafito-80-160-cm": "kanzas", "kanzas-silver-stair": "kanzas-stair", "kanzas-silver-u-stair": "kanzas-stair", "falcon-cream-80-160-cm": "falcon", "falcon-silver-80-160-cm": "falcon", "falcon-gray-80-160-cm": "falcon",
+};
 const productPlaceholder: TileProduct["images"] = { card: `${productImageRoot}/product-placeholder-card.webp`, primary: `${productImageRoot}/product-placeholder.webp`, imageQuality: "medium" };
 const materialImages = (folder: string, imageQuality: ProductImageQuality, hasDetail = false): TileProduct["images"] => ({
   card: `${productImageRoot}/${folder}/card.webp`,
@@ -62,8 +66,8 @@ const verifiedProductImages: Record<string, TileProduct["images"]> = {
 
 const imagesFor = (slug: string): TileProduct["images"] => verifiedProductImages[slug] ?? productPlaceholder;
 
-type ProductInput = Omit<TileProduct, "id" | "brand" | "technical" | "packing" | "documents" | "images" | "featured" | "swedenEdit">;
-const tile = (input: ProductInput): TileProduct => ({ id: `tileco-${input.slug}`, brand: "TileCo", featured: input.swedenPriority === "A", swedenEdit: input.swedenPriority === "A", technical: { ...emptyTechnical }, packing: { ...emptyPacking }, documents: { ...emptyDocuments, other: [] }, images: imagesFor(input.slug), ...input });
+type ProductInput = Omit<TileProduct, "id" | "brand" | "familyKey" | "technical" | "packing" | "documents" | "images" | "featured" | "swedenEdit">;
+const tile = (input: ProductInput): TileProduct => ({ id: `tileco-${input.slug}`, brand: "TileCo", featured: input.swedenPriority === "A", swedenEdit: input.swedenPriority === "A", technical: { ...emptyTechnical }, packing: { ...emptyPacking }, documents: { ...emptyDocuments, other: [] }, images: imagesFor(input.slug), ...input, familyKey: familyKeyBySlug[input.slug] ?? input.slug });
 
 const indoor6060 = (collection: string, variant?: string, tone: string | null = null) => tile({ slug: `${collection}${variant ? `-${variant}` : ""}`.toLowerCase().replace(/\s+/g, "-"), collection, variant, category: "indoor", marketingSize: "60×60 cm", actualSize: "59.5×59.5 cm", widthCm: 59.5, lengthCm: 59.5, thicknessMm: 14, finish: "Matt", body: "White Body", applications: ["Indoor", "Floor"], tone, look: null, colors: tone ? [tone] : [], faceCount: null, swedenPriority: "A", merchandisingTags: ["core", ...(tone?.toLowerCase().includes("cream") ? ["warm-neutral" as const] : [])] });
 const product60120 = (collection: string, variant: string, tags: MerchandisingTag[] = ["core", "grey-neutral"]) => tile({ slug: `${collection}-${variant}`.toLowerCase().replace(/\s+/g, "-"), collection, variant, category: "indoor", marketingSize: "60×120 cm", actualSize: null, widthCm: 60, lengthCm: 120, thicknessMm: null, finish: "Not confirmed", body: null, applications: ["Indoor", "Floor", "Wall"], tone: null, look: null, colors: [], faceCount: null, swedenPriority: "A", merchandisingTags: tags });

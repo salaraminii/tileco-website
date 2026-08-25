@@ -6,6 +6,7 @@ export type DocumentLanguage = "en" | "sv" | "both" | "neutral";
 export type ProductRow = {
   id: string;
   slug: string;
+  family_key: string | null;
   brand: string | null;
   collection: string | null;
   variant: string | null;

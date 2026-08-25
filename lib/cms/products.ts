@@ -106,6 +106,7 @@ function normalizeProduct(row: ProductRow, images: PublicImageRow[], signedUrls:
   return {
     id: `tileco-${row.slug}`,
     slug: row.slug,
+    familyKey: row.family_key ?? fallback?.familyKey ?? row.slug,
     brand: "TileCo",
     collection: row.collection,
     ...(row.variant ? { variant: row.variant } : {}),
@@ -211,7 +212,7 @@ export async function getPublicSwedenEditProducts() {
 
 export async function getRelatedPublicProducts(product: TileProduct, limit = 4) {
   return (await getPublicProducts())
-    .filter((candidate) => candidate.slug !== product.slug)
+    .filter((candidate) => candidate.slug !== product.slug && candidate.familyKey !== product.familyKey)
     .map((candidate) => ({
       candidate,
       score: (candidate.marketingSize === product.marketingSize ? 8 : 0)
@@ -224,4 +225,8 @@ export async function getRelatedPublicProducts(product: TileProduct, limit = 4) 
     .sort((a, b) => b.score - a.score || a.candidate.collection.localeCompare(b.candidate.collection))
     .slice(0, limit)
     .map(({ candidate }) => candidate);
+}
+
+export async function getPublicProductFamily(product: TileProduct) {
+  return (await getPublicProducts()).filter((candidate) => candidate.familyKey === product.familyKey);
 }

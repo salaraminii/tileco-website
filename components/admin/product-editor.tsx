@@ -6,7 +6,7 @@ import type { ProductRow } from "../../types/admin";
 type Props = { product?: ProductRow; action: (formData: FormData) => void | Promise<void>; submitLabel: string; formId?: string };
 const value = (product: ProductRow | undefined, field: keyof ProductRow) => product?.[field] ?? "";
 const fields: Array<[keyof ProductRow, string, "text" | "number"]> = [
-  ["slug", "Slug", "text"], ["brand", "Brand", "text"], ["collection", "Collection", "text"], ["variant", "Variant", "text"],
+  ["slug", "Slug", "text"], ["family_key", "Product family", "text"], ["brand", "Brand", "text"], ["collection", "Collection", "text"], ["variant", "Variant", "text"],
   ["category", "Category", "text"], ["look", "Look", "text"], ["tone", "Tone", "text"],
   ["marketing_size", "Marketing size", "text"], ["actual_size", "Actual size", "text"], ["width_cm", "Width (cm)", "number"], ["length_cm", "Length (cm)", "number"], ["thickness_mm", "Thickness (mm)", "number"], ["finish", "Finish", "text"], ["body", "Body", "text"], ["face_count", "Face count", "number"],
   ["sweden_priority", "Sweden priority", "text"], ["sort_order", "Sort order", "number"],
