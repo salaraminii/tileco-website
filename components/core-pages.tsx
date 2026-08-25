@@ -27,7 +27,7 @@ const ui = {
     buyers: "For buyers",
     contact: "Contact",
     appTitle: "Surfaces for the way spaces are used.",
-    aboutTitle: "A sourcing partner for architectural tile.",
+    aboutTitle: "A sourcing partner for architectural surfaces.",
     buyerTitle: "Built for professional procurement.",
     contactTitle: "Start a professional conversation.",
   },
@@ -38,14 +38,14 @@ const ui = {
     buyers: "För inköpare",
     contact: "Kontakt",
     appTitle: "Ytor för hur rum används.",
-    aboutTitle: "En sourcingpartner för arkitektoniskt kakel.",
+    aboutTitle: "En sourcingpartner för arkitektoniska ytor.",
     buyerTitle: "Utformat för professionella inköp.",
     contactTitle: "Starta en professionell dialog.",
   },
 };
 
-function Shell({ label, title, children }: { locale: Locale; label: string; title: string; children: ReactNode }) {
-  return <main className="pt-24"><section className="surface-light py-20 md:py-30"><div className="container grid gap-8 md:grid-cols-[.62fr_1.38fr]"><p className="eyebrow pt-3 text-[#76776f]">{label}</p><h1 className="display max-w-4xl text-5xl leading-[.92] sm:text-6xl lg:text-7xl">{title}</h1></div></section>{children}</main>;
+function Shell({ compact = false, label, title, children }: { compact?: boolean; locale: Locale; label: string; title: string; children: ReactNode }) {
+  return <main className="pt-24"><section className={`surface-light ${compact ? "py-16 md:py-22" : "py-20 md:py-30"}`}><div className="container grid gap-8 md:grid-cols-[.62fr_1.38fr]"><p className="eyebrow pt-3 text-[#76776f]">{label}</p><h1 className="display max-w-4xl text-5xl leading-[.92] sm:text-6xl lg:text-7xl">{title}</h1></div></section>{children}</main>;
 }
 
 export function ApplicationsPage({ locale }: { locale: Locale }) {
@@ -56,8 +56,8 @@ export function ApplicationsPage({ locale }: { locale: Locale }) {
 
 export function AboutPage({ locale, contentBlock }: { locale: Locale; contentBlock?: PublicContentBlock | null }) {
   const t = ui[locale];
-  const title = contentBlock?.heading || t.aboutTitle, label = contentBlock?.eyebrow || t.about, body = contentBlock?.body || (locale === "en" ? "TileCo connects selected porcelain and ceramic production with professional buyers in Northern Europe. Our focus is material selection, procurement clarity, documentation, logistics coordination and long-term business relationships." : "TileCo kopplar utvald produktion av porslin och keramik till professionella köpare i norra Europa. Vårt fokus är materialval, tydliga inköp, dokumentation, logistiksamordning och långsiktiga affärsrelationer.");
-  return <Shell locale={locale} label={label} title={title}><section className="container grid gap-10 py-24 md:grid-cols-2"><div className="relative aspect-[1.15]"><SurfaceImage alt={title} className="object-cover" sizes="50vw" src="/images/tile-lobby-hero.webp" /></div><p className="self-end text-lg leading-8 text-[#585b55]">{body}</p></section></Shell>;
+  const title = contentBlock?.heading || t.aboutTitle, label = contentBlock?.eyebrow || t.about, body = contentBlock?.body || (locale === "en" ? "TileCo connects selected porcelain and ceramic production with professional buyers in Northern Europe. We bring material selection, project sourcing, available documentation, procurement clarity and supply coordination into one considered B2B conversation — built for long-term working relationships." : "TileCo kopplar utvald produktion av porslin och keramik till professionella köpare i norra Europa. Vi samlar materialval, projektsourcing, tillgänglig dokumentation, tydliga inköp och leveranssamordning i ett genomtänkt B2B-samtal — byggt för långsiktiga affärsrelationer.");
+  return <Shell compact locale={locale} label={label} title={title}><section className="container grid gap-10 py-16 md:grid-cols-2 md:py-20"><div className="relative aspect-[1.15] overflow-hidden bg-[#d8d3c6]"><SurfaceImage alt={locale === "en" ? "Concrete-look porcelain in a considered architectural sourcing setting" : "Betongliknande porslin i en genomtänkt arkitektonisk miljö"} className="object-cover" sizes="(max-width: 767px) calc(100vw - 2.5rem), 50vw" src="/images/collections/cento-concrete/primary.webp" /></div><p className="self-end text-lg leading-8 text-[#585b55]">{body}</p></section></Shell>;
 }
 
 type BuyerContent = {
