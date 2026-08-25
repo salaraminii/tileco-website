@@ -1,0 +1,150 @@
+"use client";
+
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { createPortal } from "react-dom";
+import { useReducedMotion } from "framer-motion";
+import { SurfaceImage } from "./surface-image";
+
+type ImageQuality = "high" | "medium" | "low";
+
+type ProductImageViewerProps = {
+  alt: string;
+  primary: string;
+  detail?: string;
+  gallery?: string[];
+  imageQuality: ImageQuality;
+  isLowResolution: boolean;
+  priority?: boolean;
+  sizes: string;
+};
+
+type Point = { x: number; y: number };
+
+const clamp = (value: number, minimum: number, maximum: number) => Math.min(Math.max(value, minimum), maximum);
+const uniqueImages = (images: Array<string | undefined>) => [...new Set(images.filter((image): image is string => Boolean(image)))];
+
+function Icon({ name }: { name: "close" | "plus" | "minus" | "reset" | "previous" | "next" }) {
+  const common = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeWidth: 1.5, viewBox: "0 0 24 24" };
+  if (name === "close") return <svg aria-hidden="true" {...common}><path d="m6 6 12 12M18 6 6 18" /></svg>;
+  if (name === "plus") return <svg aria-hidden="true" {...common}><path d="M12 5v14M5 12h14" /></svg>;
+  if (name === "minus") return <svg aria-hidden="true" {...common}><path d="M5 12h14" /></svg>;
+  if (name === "reset") return <svg aria-hidden="true" {...common}><path d="M19 8a8 8 0 1 0 1 5.1M19 4v4h-4" /></svg>;
+  if (name === "previous") return <svg aria-hidden="true" {...common}><path d="m15 18-6-6 6-6" /></svg>;
+  return <svg aria-hidden="true" {...common}><path d="m9 18 6-6-6-6" /></svg>;
+}
+
+export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQuality, isLowResolution, priority = false, sizes }: ProductImageViewerProps) {
+  const reduceMotion = useReducedMotion();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const imageAreaRef = useRef<HTMLDivElement>(null);
+  const dragOrigin = useRef<{ point: Point; pan: Point } | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [hoverOrigin, setHoverOrigin] = useState("50% 50%");
+  const [isHovering, setIsHovering] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState<Point>({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const lightboxImages = uniqueImages([detail, primary, ...gallery]);
+  const maxZoom = imageQuality === "low" ? 2 : imageQuality === "medium" ? 3 : 4;
+  const activeImage = lightboxImages[activeIndex] ?? primary;
+  const imageClass = isLowResolution ? "object-contain p-5 sm:p-8" : "object-cover";
+
+  const resetView = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
+  const close = () => { setIsOpen(false); resetView(); };
+  const open = () => {
+    setActiveIndex(Math.max(0, lightboxImages.indexOf(detail ?? primary)));
+    resetView();
+    setIsOpen(true);
+  };
+  const changeImage = (direction: number) => {
+    setActiveIndex((current) => (current + direction + lightboxImages.length) % lightboxImages.length);
+    resetView();
+  };
+  const updateZoom = (amount: number) => {
+    setZoom((current) => {
+      const next = clamp(Number((current + amount).toFixed(2)), 1, maxZoom);
+      if (next === 1) setPan({ x: 0, y: 0 });
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const timeout = window.setTimeout(() => dialogRef.current?.focus(), 0);
+    return () => {
+      window.clearTimeout(timeout);
+      document.body.style.overflow = previousOverflow;
+      triggerRef.current?.focus();
+    };
+  }, [isOpen]);
+
+  const handleDialogKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") { event.preventDefault(); close(); return; }
+    if (event.key === "+" || event.key === "=") { event.preventDefault(); updateZoom(0.25); return; }
+    if (event.key === "-") { event.preventDefault(); updateZoom(-0.25); return; }
+    if (event.key === "ArrowLeft" && lightboxImages.length > 1) { event.preventDefault(); changeImage(-1); return; }
+    if (event.key === "ArrowRight" && lightboxImages.length > 1) { event.preventDefault(); changeImage(1); return; }
+    if (event.key !== "Tab") return;
+    const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
+    if (!focusable?.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  };
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (zoom === 1) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragOrigin.current = { point: { x: event.clientX, y: event.clientY }, pan };
+    setIsDragging(true);
+  };
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!dragOrigin.current || !imageAreaRef.current) return;
+    const rect = imageAreaRef.current.getBoundingClientRect();
+    const maxX = (rect.width * (zoom - 1)) / 2, maxY = (rect.height * (zoom - 1)) / 2;
+    setPan({ x: clamp(dragOrigin.current.pan.x + event.clientX - dragOrigin.current.point.x, -maxX, maxX), y: clamp(dragOrigin.current.pan.y + event.clientY - dragOrigin.current.point.y, -maxY, maxY) });
+  };
+  const finishDrag = () => { dragOrigin.current = null; setIsDragging(false); };
+
+  return <>
+    <button ref={triggerRef} type="button" aria-label="Open image viewer" onClick={open} onPointerMove={(event) => {
+      if (event.pointerType !== "mouse" || reduceMotion) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      setHoverOrigin(`${clamp(((event.clientX - rect.left) / rect.width) * 100, 0, 100)}% ${clamp(((event.clientY - rect.top) / rect.height) * 100, 0, 100)}%`);
+      setIsHovering(true);
+    }} onPointerLeave={() => setIsHovering(false)} className={`relative aspect-[1.06] w-full overflow-hidden bg-white text-left outline-none focus-visible:ring-2 focus-visible:ring-[#314438] focus-visible:ring-offset-4 md:cursor-zoom-in ${isLowResolution ? "mx-auto max-w-[32rem]" : ""}`}>
+      <div className={reduceMotion ? "absolute inset-0" : "absolute inset-0 transition-transform duration-500 ease-out"} style={{ transform: isHovering ? "scale(1.2)" : "scale(1)", transformOrigin: hoverOrigin }}>
+        <SurfaceImage alt={alt} className={imageClass} priority={priority} sizes={sizes} src={primary}/>
+      </div>
+    </button>
+    {isOpen && createPortal(<div role="dialog" aria-modal="true" aria-label={alt} ref={dialogRef} tabIndex={-1} onKeyDown={handleDialogKeyDown} onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }} className="fixed inset-0 z-[300] flex items-center justify-center bg-[#101411]/[.92] px-4 py-5 text-[#f8f4ea] outline-none sm:px-8 sm:py-8">
+      <div className="relative flex h-full w-full max-w-[112rem] flex-col">
+        <div className="flex items-center justify-between gap-3 pb-4">
+          <div className="flex gap-2">
+            <Control disabled={zoom <= 1} label="Zoom out" onClick={() => updateZoom(-0.25)}><Icon name="minus"/></Control>
+            <Control disabled={zoom >= maxZoom} label="Zoom in" onClick={() => updateZoom(0.25)}><Icon name="plus"/></Control>
+            <Control disabled={zoom === 1 && pan.x === 0 && pan.y === 0} label="Reset image view" onClick={resetView}><Icon name="reset"/></Control>
+          </div>
+          <Control label="Close image viewer" onClick={close}><Icon name="close"/></Control>
+        </div>
+        <div ref={imageAreaRef} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={finishDrag} onPointerCancel={finishDrag} className={`relative min-h-0 flex-1 overflow-hidden ${zoom > 1 ? (isDragging ? "cursor-grabbing" : "cursor-grab") : "cursor-default"}`} style={{ touchAction: zoom > 1 ? "none" : "manipulation" }}>
+          <div className={reduceMotion ? "absolute inset-0" : "absolute inset-0 transition-transform duration-200 ease-out"} style={{ transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
+            <SurfaceImage alt={alt} className="object-contain" priority sizes="(max-width: 767px) 100vw, 92vw" src={activeImage}/>
+          </div>
+        </div>
+        {lightboxImages.length > 1 && <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between">
+          <Control label="Previous image" onClick={() => changeImage(-1)}><Icon name="previous"/></Control>
+          <Control label="Next image" onClick={() => changeImage(1)}><Icon name="next"/></Control>
+        </div>}
+      </div>
+    </div>, document.body)}
+  </>;
+}
+
+function Control({ children, disabled = false, label, onClick }: { children: React.ReactNode; disabled?: boolean; label: string; onClick: () => void }) {
+  return <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="grid size-11 place-items-center border border-[#f8f4ea]/40 bg-[#101411]/30 text-[#f8f4ea] transition-colors duration-200 hover:bg-[#f8f4ea]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f8f4ea] disabled:cursor-not-allowed disabled:opacity-35"><span className="size-5">{children}</span></button>;
+}
