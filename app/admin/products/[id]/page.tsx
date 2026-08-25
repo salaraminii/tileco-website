@@ -8,7 +8,7 @@ import { requireAdmin } from "../../../../lib/admin/auth";
 import { getAdminProduct } from "../../../../lib/admin/products";
 import { changeProductStatus, deleteProductImage, updateProduct, updateProductImage, uploadProductImages } from "../actions";
 
-const imageRoles = ["card", "primary", "detail", "gallery", "sample"];
+const imageRoles = ["card", "primary", "detail", "gallery", "sample", "application_1", "application_2"];
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Edit product | TileCo Admin", robots: { index: false, follow: false } };

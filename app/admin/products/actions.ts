@@ -9,7 +9,7 @@ import type { DocumentLanguage, ProductDocumentType, ProductImageRole, ProductSt
 import sharp from "sharp";
 
 const statuses = new Set<ProductStatus>(["draft", "published", "archived"]);
-const imageRoles = new Set<ProductImageRole>(["card", "primary", "detail", "gallery", "sample"]);
+const imageRoles = new Set<ProductImageRole>(["card", "primary", "detail", "gallery", "sample", "application_1", "application_2"]);
 const documentTypes = new Set<ProductDocumentType>(["technical_sheet", "dop", "ce", "test_report", "packing", "catalogue", "other"]);
 const documentLanguages = new Set<DocumentLanguage>(["en", "sv", "both", "neutral"]);
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;

@@ -3,6 +3,8 @@ export type SwedenPriority = "A" | "B" | "C";
 export type TileFinish = "Matt" | "Silky Matt" | "Rough Matt" | "Sugar Matt" | "Nano Polish" | "Crystal Polish" | "Matt-Spray" | "Trans" | "Not confirmed";
 export type MerchandisingTag = "core" | "large-format" | "outdoor-20mm" | "warm-neutral" | "grey-neutral" | "marble" | "architectural";
 export type ProductImageQuality = "high" | "medium" | "low";
+export type ProductApplicationImageSource = "verified_sku" | "verified_family" | "generated" | "inspiration";
+export type ProductApplicationImage = { role: "application_1" | "application_2"; url: string; source: ProductApplicationImageSource };
 
 export type TileProduct = {
   id: string;
@@ -32,7 +34,7 @@ export type TileProduct = {
   packing: { piecesPerBox: number | null; sqmPerBox: number | null; boxWeightKg: number | null; boxesPerPallet: number | null; sqmPerPallet: number | null; };
   documents: { technicalSheet: string | null; dop: string | null; ce: string | null; other: string[]; };
   seo?: { titleEn: string | null; descriptionEn: string | null; titleSv: string | null; descriptionSv: string | null; };
-  images: { card?: string; primary: string; detail?: string; secondary?: string; sample?: string; faces?: string[]; imageQuality: ProductImageQuality; };
+  images: { card?: string; primary: string; detail?: string; secondary?: string; sample?: string; faces?: string[]; applications?: ProductApplicationImage[]; imageQuality: ProductImageQuality; };
 };
 
 const emptyTechnical: TileProduct["technical"] = { waterAbsorption: null, slipResistance: null, frostResistance: null, breakingStrength: null, abrasionResistance: null, chemicalResistance: null, stainResistance: null };

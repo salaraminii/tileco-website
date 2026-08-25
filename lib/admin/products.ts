@@ -51,7 +51,7 @@ export async function getAdminMedia(filters: MediaFilters): Promise<AdminMediaIt
   await requireAdmin();
   const supabase = await createClient();
   let imageQuery = supabase.from("product_images").select("*").order("created_at", { ascending: false });
-  if (filters.role && ["card", "primary", "detail", "gallery", "sample"].includes(filters.role)) imageQuery = imageQuery.eq("role", filters.role as ProductImageRow["role"]);
+  if (filters.role && ["card", "primary", "detail", "gallery", "sample", "application_1", "application_2"].includes(filters.role)) imageQuery = imageQuery.eq("role", filters.role as ProductImageRow["role"]);
   if (filters.product) imageQuery = imageQuery.eq("product_id", filters.product);
   if (filters.source === "legacy-local") imageQuery = imageQuery.is("storage_path", null).not("url", "is", null);
   if (filters.source === "supabase-storage") imageQuery = imageQuery.not("storage_path", "is", null);

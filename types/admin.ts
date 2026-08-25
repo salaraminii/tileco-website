@@ -1,5 +1,6 @@
 export type ProductStatus = "draft" | "published" | "archived";
-export type ProductImageRole = "card" | "primary" | "detail" | "gallery" | "sample";
+export type ProductImageRole = "card" | "primary" | "detail" | "gallery" | "sample" | "application_1" | "application_2";
+export type ProductImageSourceType = "verified_sku" | "verified_family" | "generated" | "inspiration";
 export type ProductDocumentType = "technical_sheet" | "dop" | "ce" | "test_report" | "packing" | "catalogue" | "other";
 export type DocumentLanguage = "en" | "sv" | "both" | "neutral";
 
@@ -59,6 +60,10 @@ export type ProductImageRow = {
   sort_order: number;
   width: number | null;
   height: number | null;
+  source_type: ProductImageSourceType | null;
+  application_type: string | null;
+  generation_model: string | null;
+  reference_sku: string | null;
   created_at: string;
 };
 

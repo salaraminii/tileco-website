@@ -1,4 +1,5 @@
 import type { TileProduct } from "../../data/tile-products";
+import { resolveProductApplicationImages, type ApplicationImageSource } from "./application-images";
 
 export type ProductUseCase = {
   id: string;
@@ -9,11 +10,12 @@ export type ProductUseCase = {
   applicationEn: string;
   applicationSv: string;
   image: string;
+  imageSource: ApplicationImageSource;
   imagePosition?: string;
   sizeLabel: string;
 };
 
-type UseCaseInput = Omit<ProductUseCase, "id" | "sizeLabel">;
+type UseCaseInput = Omit<ProductUseCase, "id" | "sizeLabel" | "imageSource">;
 
 const image = {
   bathroom: "/images/application-bathroom.webp",
@@ -25,7 +27,7 @@ const image = {
 } as const;
 
 const sizeLabelFor = (product: TileProduct) => product.marketingSize === "Not confirmed" ? "Format on request" : product.marketingSize;
-const makeUseCases = (product: TileProduct, cases: [UseCaseInput, UseCaseInput]): ProductUseCase[] => cases.map((useCase, index) => ({ ...useCase, id: `${product.slug}-${index + 1}`, sizeLabel: sizeLabelFor(product) }));
+const makeUseCases = (product: TileProduct, cases: [UseCaseInput, UseCaseInput]): ProductUseCase[] => { const images = resolveProductApplicationImages(product); return cases.map((useCase, index) => ({ ...useCase, image: images[index].url, imageSource: images[index].source, id: `${product.slug}-${index + 1}`, sizeLabel: sizeLabelFor(product) })); };
 
 export function getProductUseCases(product: TileProduct): ProductUseCase[] {
   if (product.category === "outdoor" || product.thicknessMm === 20) return makeUseCases(product, [

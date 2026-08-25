@@ -12,5 +12,5 @@ export type AnalyticsMetadata = {
   collection?: string;
   application?: string;
   cta_location?: string;
-  form_type?: "quote" | "contact";
+  form_type?: "quote" | "contact" | "sample";
 };

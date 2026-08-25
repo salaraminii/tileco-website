@@ -6,3 +6,5 @@ node_modules/
 .pnpm-store/
 /source/catalogue/
 /docs/internal/
+/docs/image-generation/
+/tools/local-ai/output/

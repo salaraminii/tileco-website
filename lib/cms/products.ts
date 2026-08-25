@@ -18,7 +18,7 @@ const placeholder = {
   primary: "/images/products/product-placeholder.webp",
 };
 
-type PublicImageRow = Pick<ProductImageRow, "product_id" | "role" | "url" | "storage_path" | "sort_order">;
+type PublicImageRow = Pick<ProductImageRow, "product_id" | "role" | "url" | "storage_path" | "sort_order" | "source_type">;
 
 function safeImageUrl(value: string | null) {
   if (!value) return null;
@@ -32,7 +32,7 @@ function safeImageUrl(value: string | null) {
 }
 
 async function signedStorageUrls(images: PublicImageRow[]) {
-  const paths = [...new Set(images.map((image) => image.storage_path).filter((path): path is string => Boolean(path && path.startsWith("products/"))))];
+  const paths = [...new Set(images.map((image) => image.storage_path).filter((path): path is string => Boolean(path && (path.startsWith("products/") || path.startsWith("applications/")))))];
   if (!paths.length) return new Map<string, string>();
 
   try {
@@ -67,24 +67,29 @@ function qualityFor(slug: string): ProductImageQuality {
 
 function normalizedImages(row: ProductRow, images: PublicImageRow[], signedUrls: Map<string, string>): TileProduct["images"] {
   const fallback = staticProduct(row.slug)?.images;
-  const byRole = new Map<ProductImageRow["role"], string[]>();
+  const byRole = new Map<ProductImageRow["role"], Array<{ url: string; sourceType: ProductImageRow["source_type"] }>>();
   for (const image of [...images].sort((a, b) => a.sort_order - b.sort_order)) {
     const url = safeImageUrl(image.url) ?? (image.storage_path ? signedUrls.get(image.storage_path) ?? null : null);
     if (!url) continue;
     const existing = byRole.get(image.role) ?? [];
-    if (!existing.includes(url)) existing.push(url);
+    if (!existing.some((item) => item.url === url)) existing.push({ url, sourceType: image.source_type });
     byRole.set(image.role, existing);
   }
 
   const role = (value: ProductImageRow["role"]) => byRole.get(value) ?? [];
-  const primary = role("primary")[0] ?? role("detail")[0] ?? role("gallery")[0] ?? role("card")[0] ?? fallback?.primary ?? placeholder.primary;
-  const card = role("card")[0] ?? primary ?? fallback?.card ?? placeholder.card;
-  const uniqueAfterPrimary = (values: string[]) => values.filter((value, index) => value !== primary && values.indexOf(value) === index);
+  const primary = role("primary")[0]?.url ?? role("detail")[0]?.url ?? role("gallery")[0]?.url ?? role("card")[0]?.url ?? fallback?.primary ?? placeholder.primary;
+  const card = role("card")[0]?.url ?? primary ?? fallback?.card ?? placeholder.card;
+  const uniqueAfterPrimary = (values: Array<{ url: string }>) => values.map((value) => value.url).filter((value, index) => value !== primary && values.findIndex((item) => item.url === value) === index);
   const detail = uniqueAfterPrimary(role("detail"))[0] ?? undefined;
   const gallery = uniqueAfterPrimary(role("gallery"));
   const secondary = gallery[0];
   const faces = gallery.slice(1);
   const sample = uniqueAfterPrimary(role("sample"))[0] ?? undefined;
+  const applications = (["application_1", "application_2"] as const).flatMap((applicationRole) => role(applicationRole).slice(0, 1).map((image) => ({
+    role: applicationRole,
+    url: image.url,
+    source: image.sourceType ?? "verified_sku",
+  })));
 
   return {
     card,
@@ -93,6 +98,7 @@ function normalizedImages(row: ProductRow, images: PublicImageRow[], signedUrls:
     ...(secondary ? { secondary } : {}),
     ...(sample ? { sample } : {}),
     ...(faces.length ? { faces } : {}),
+    ...(applications.length ? { applications } : {}),
     imageQuality: qualityFor(row.slug),
   };
 }
@@ -163,7 +169,7 @@ const readPublicProducts = unstable_cache(async (): Promise<TileProduct[]> => {
       return tileProducts;
     }
 
-    const { data: imageRows, error: imageError } = await client.from("product_images").select("product_id, role, url, storage_path, sort_order").in("product_id", rows.map((row) => row.id)).order("sort_order");
+    const { data: imageRows, error: imageError } = await client.from("product_images").select("product_id, role, url, storage_path, sort_order, source_type").in("product_id", rows.map((row) => row.id)).order("sort_order");
     if (imageError) {
       console.warn("TileCo public product CMS fallback: product images unavailable.");
       return tileProducts;
@@ -198,7 +204,7 @@ export async function getPreviewProductBySlug(slug: string) {
     const client = createServiceClient();
     const { data: row, error } = await client.from("products").select("*").eq("slug", slug).neq("status", "archived").maybeSingle();
     if (error || !row) return null;
-    const { data: images, error: imageError } = await client.from("product_images").select("product_id, role, url, storage_path, sort_order").eq("product_id", row.id).order("sort_order");
+    const { data: images, error: imageError } = await client.from("product_images").select("product_id, role, url, storage_path, sort_order, source_type").eq("product_id", row.id).order("sort_order");
     if (imageError) return null;
     return normalizeProduct(row, images ?? [], await signedStorageUrls(images ?? []));
   } catch {

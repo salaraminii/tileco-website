@@ -1,9 +1,16 @@
-import Link from "next/link";
-import { type ReactNode } from "react";
+import NextLink from "next/link";
+import { type ComponentProps, type ReactNode } from "react";
 import { type Locale } from "../data/products";
 import { SurfaceImage } from "./surface-image";
 import { ContactSection } from "./contact-section";
 import type { PublicContentBlock } from "../lib/cms/content";
+
+// Legacy page copy still constructs a locale prefix. English is public at the
+// root, so normalize only that prefix while keeping Swedish routes intact.
+function Link({ href, ...props }: ComponentProps<typeof NextLink>) {
+  const publicHref = typeof href === "string" && href.startsWith("/en/") ? href.slice(3) : href;
+  return <NextLink href={publicHref} {...props}/>;
+}
 
 const images = [
   "/images/application-bathroom.webp",

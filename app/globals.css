@@ -31,3 +31,14 @@ button { font:inherit; }
 .image-zoom:hover img { transform:scale(1.04); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
 @media (max-width:700px) { :root { --page-gutter:1.25rem; } html { scroll-padding-top:6rem; } [id] { scroll-margin-top:6rem; } }
+/* Keep the full architectural navigation available on common 1440px desktops;
+   the mobile menu remains the navigation below this point. */
+@media (min-width:1280px) {
+  header .\32 xl\:grid { display:grid; }
+  header .\32 xl\:flex { display:flex; }
+  header .\32 xl\:hidden { display:none; }
+  header .\32 xl\:justify-self-start { justify-self:start; }
+  header .\32 xl\:justify-self-center { justify-self:center; }
+  header .\32 xl\:justify-self-end { justify-self:end; }
+  header .\32 xl\:grid-cols-\[minmax\(0\,1fr\)_auto_minmax\(0\,1fr\)\] { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+}

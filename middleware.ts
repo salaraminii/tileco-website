@@ -6,7 +6,10 @@ export function middleware(request: NextRequest) {
 
   // English is the default public locale. Keep historic /en links working,
   // while ensuring crawlers and visitors land on the canonical URL.
-  if (pathname === "/en" || pathname.startsWith("/en/")) {
+  // A default-English public route is internally rewritten to /en with this
+  // marker. Redirect only a visitor's literal /en URL, never that rewrite.
+  const internalEnglishRewrite = request.nextUrl.searchParams.get("__tileco_locale") === "en";
+  if ((pathname === "/en" || pathname.startsWith("/en/")) && !internalEnglishRewrite) {
     const destination = request.nextUrl.clone();
     destination.pathname = pathname === "/en" ? "/" : pathname.slice(3);
     return NextResponse.redirect(destination, 308);
@@ -17,6 +20,10 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (internalEnglishRewrite) {
+    return NextResponse.next();
+  }
+
   const requestHeaders = new Headers(request.headers);
   const isSwedish = pathname === "/sv" || pathname.startsWith("/sv/");
   requestHeaders.set("x-site-locale", isSwedish ? "sv" : "en");
@@ -24,6 +31,7 @@ export function middleware(request: NextRequest) {
   if (!isSwedish) {
     const internalUrl = request.nextUrl.clone();
     internalUrl.pathname = `/en${pathname === "/" ? "" : pathname}`;
+    internalUrl.searchParams.set("__tileco_locale", "en");
     return NextResponse.rewrite(internalUrl, { request: { headers: requestHeaders } });
   }
 
