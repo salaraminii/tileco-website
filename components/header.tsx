@@ -22,7 +22,7 @@ export function Header({ locale }: { locale: Locale }) {
   const nav = [
     [t.home, "/"], [t.applications, "/applications"], [t.technical, "/technical"], [t.about, "/about"], [t.contact, "/contact"],
   ] as const;
-  const tone = dark ? "text-[#f7f5ef]" : "bg-[#f7f5ef]/92 text-[#1c211d] shadow-sm backdrop-blur-md";
+  const tone = dark ? "text-[#f7f5ef]" : "border border-[#203128]/10 bg-[#f7f5ef]/[.82] text-[#1c211d] backdrop-blur-md";
   const desktopItem = "inline-flex min-h-11 items-center border-0 bg-transparent px-1 text-[.73rem] font-bold uppercase leading-none tracking-[.1em] transition-opacity hover:opacity-55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5";
 
   useEffect(() => { let frame = 0; const update = () => { frame = 0; const scene = document.elementFromPoint(innerWidth / 2, 48)?.closest<HTMLElement>("[data-header-tone]"); setDark(scene?.dataset.headerTone === "dark"); }; const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); }; update(); addEventListener("scroll", onScroll, { passive: true }); return () => { removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); }; }, [pathname]);

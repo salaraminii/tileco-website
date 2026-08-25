@@ -42,3 +42,18 @@ button { font:inherit; }
   header .\32 xl\:justify-self-end { justify-self:end; }
   header .\32 xl\:grid-cols-\[minmax\(0\,1fr\)_auto_minmax\(0\,1fr\)\] { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
 }
+/* Final architectural polish: control the first viewport without introducing
+   a second visual system or layout shift. */
+section[aria-roledescription="carousel"] > .container { padding-left:clamp(2rem,7vw,7rem); }
+section[aria-roledescription="carousel"] h1 { max-width:min(28ch,66vw); font-size:clamp(2.8rem,5.1vw,5.9rem); line-height:.91; text-wrap:balance; }
+section[aria-roledescription="carousel"] a[href$="/collections"] { background:#f7f5ef; color:#172119; border:1px solid #f7f5ef; }
+section[aria-roledescription="carousel"] a[href$="/collections"]:hover { background:#ffffff; border-color:#ffffff; }
+section[aria-roledescription="carousel"] a[href$="/collections"]:focus-visible { outline:2px solid #ffffff; outline-offset:4px; }
+header.fixed { padding-top:clamp(.9rem,1.5vw,1.5rem) !important; }
+header.fixed > div { padding-block:.35rem; }
+header nav[aria-label="Primary navigation"] { gap:1rem; }
+@media (max-width:700px) {
+  section[aria-roledescription="carousel"] > .container { padding-left:var(--page-gutter); }
+  section[aria-roledescription="carousel"] h1 { max-width:18ch; font-size:clamp(2.75rem,11.4vw,3.35rem); line-height:.92; }
+  section[aria-roledescription="carousel"] .button { min-height:3rem; padding-inline:1.1rem; font-size:.67rem; }
+}
