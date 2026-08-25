@@ -16,6 +16,7 @@ import { TransitionLine } from "./transition-line";
 import { SwedenEditSection } from "./sweden-edit-section";
 import { QuickProductDiscovery } from "./quick-product-discovery";
 import { ShopByLook } from "./shop-by-look";
+import type { PublicTeamMember } from "../lib/cms/public";
 
 type Locale = "en" | "sv";
 const copy = {
@@ -24,7 +25,7 @@ const copy = {
 } as const;
 const imageAlt = { en: { hospitality: "Textured ceramic walls and porcelain floor tiles in a hospitality interior" }, sv: { hospitality: "Texturerade keramikväggar och porslinsgolv i en hotellmiljö" } };
 
-export function HomePage({ locale }: { locale: Locale }) {
+export function HomePage({ locale, members }: { locale: Locale; members: PublicTeamMember[] }) {
   const t = copy[locale], alt = imageAlt[locale];
   useEffect(() => { const go = () => { const id = location.hash.slice(1); if (id) window.setTimeout(() => scrollToHomeSection(id, matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), 40); }; go(); addEventListener("hashchange", go); return () => removeEventListener("hashchange", go); }, []);
   return <>
@@ -42,7 +43,7 @@ export function HomePage({ locale }: { locale: Locale }) {
     <CommercialCtaSection locale={locale}/>
     <TransitionLine tone="dark" />
     <ContactSection id="contact" locale={locale}/>
-    <ContactTeamSection locale={locale}/>
+    <ContactTeamSection locale={locale} members={members}/>
   </>;
 }
 
