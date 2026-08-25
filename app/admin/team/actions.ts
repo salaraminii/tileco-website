@@ -2,9 +2,9 @@
 
 import sharp from "sharp";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { createClient } from "../../../lib/supabase/server";
 import { requireAdmin } from "../../../lib/admin/auth";
+import { revalidateTeamPublicContent } from "../../../lib/cms/revalidate";
 
 const MAX_TEAM_IMAGE_BYTES = 10 * 1024 * 1024;
 const teamImageMimeTypes = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
@@ -16,13 +16,13 @@ export async function createTeamMember(data: FormData) {
   await requireAdmin();
   const { data: member, error } = await (await createClient()).from("team_members").insert(teamPayload(data)).select("id").single();
   if (error) redirect(`/admin/team/new?error=${encodeURIComponent("We could not create this team member.")}`);
-  revalidatePath("/admin/team"); redirect(`/admin/team/${member.id}?saved=created`);
+  revalidateTeamPublicContent(); redirect(`/admin/team/${member.id}?saved=created`);
 }
 export async function updateTeamMember(id: string, data: FormData) {
   await requireAdmin();
   const { error } = await (await createClient()).from("team_members").update(teamPayload(data)).eq("id", id);
   if (error) redirect(`/admin/team/${id}?error=We+could+not+save+this+team+member`);
-  revalidatePath("/admin/team"); revalidatePath(`/admin/team/${id}`); redirect(`/admin/team/${id}?saved=updated`);
+  revalidateTeamPublicContent(); redirect(`/admin/team/${id}?saved=updated`);
 }
 export async function uploadTeamImage(id: string, data: FormData) {
   await requireAdmin();
@@ -39,7 +39,7 @@ export async function uploadTeamImage(id: string, data: FormData) {
   if (error) { await supabase.storage.from("team-images").remove([storagePath]); redirect(`/admin/team/${id}?error=Image+record+could+not+be+saved`); }
   // Replacement deliberately preserves the old asset; removal is an explicit action.
   void previous;
-  revalidatePath("/admin/team"); revalidatePath(`/admin/team/${id}`);
+  revalidateTeamPublicContent();
 }
 export async function removeTeamImage(id: string) {
   await requireAdmin();
@@ -50,7 +50,7 @@ export async function removeTeamImage(id: string) {
     const { count } = await supabase.from("team_members").select("id", { count: "exact", head: true }).eq("image_url", member.image_url);
     if (count === 0) await supabase.storage.from("team-images").remove([member.image_url]);
   }
-  revalidatePath("/admin/team"); revalidatePath(`/admin/team/${id}`);
+  revalidateTeamPublicContent();
 }
 export async function deleteTeamMember(id: string) {
   await requireAdmin();
@@ -62,5 +62,5 @@ export async function deleteTeamMember(id: string) {
     const { count } = await supabase.from("team_members").select("id", { count: "exact", head: true }).eq("image_url", member.image_url);
     if (count === 0) await supabase.storage.from("team-images").remove([member.image_url]);
   }
-  revalidatePath("/admin/team"); redirect("/admin/team?deleted=1");
+  revalidateTeamPublicContent(); redirect("/admin/team?deleted=1");
 }

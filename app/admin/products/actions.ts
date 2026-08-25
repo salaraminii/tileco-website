@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "../../../lib/supabase/server";
 import { requireAdmin } from "../../../lib/admin/auth";
+import { revalidateProductPublicContent } from "../../../lib/cms/revalidate";
 import type { DocumentLanguage, ProductDocumentType, ProductImageRole, ProductStatus } from "../../../types/admin";
 import sharp from "sharp";
 
@@ -45,26 +46,30 @@ function productPayload(formData: FormData) {
 export async function createProduct(formData: FormData) {
   await requireAdmin();
   const payload = productPayload(formData);
-  const { data, error } = await (await createClient()).from("products").insert(payload).select("id").single();
+  const { data, error } = await (await createClient()).from("products").insert(payload).select("id, slug").single();
   if (error) redirect(`/admin/products/new?error=${encodeURIComponent(error.code === "23505" ? "This slug is already in use." : "We could not create the product.")}`);
-  revalidatePath("/admin/products");
+  revalidateProductPublicContent([data.slug]);
   redirect(`/admin/products/${data.id}?saved=created`);
 }
 
 export async function updateProduct(id: string, formData: FormData) {
   await requireAdmin();
   const payload = productPayload(formData);
-  const { error } = await (await createClient()).from("products").update(payload).eq("id", id);
+  const supabase = await createClient();
+  const { data: existing } = await supabase.from("products").select("slug").eq("id", id).maybeSingle();
+  const { error } = await supabase.from("products").update(payload).eq("id", id);
   if (error) redirect(`/admin/products/${id}?error=${encodeURIComponent(error.code === "23505" ? "This slug is already in use." : "We could not save the product.")}`);
-  revalidatePath("/admin/products"); revalidatePath(`/admin/products/${id}`);
+  revalidateProductPublicContent([existing?.slug ?? "", payload.slug]);
   redirect(`/admin/products/${id}?saved=updated`);
 }
 
 export async function changeProductStatus(id: string, status: ProductStatus) {
   await requireAdmin();
   if (!statuses.has(status)) redirect(`/admin/products/${id}?error=Invalid+status`);
-  await (await createClient()).from("products").update({ status }).eq("id", id);
-  revalidatePath("/admin/products"); revalidatePath(`/admin/products/${id}`);
+  const supabase = await createClient();
+  const { data: product } = await supabase.from("products").select("slug").eq("id", id).maybeSingle();
+  await supabase.from("products").update({ status }).eq("id", id);
+  revalidateProductPublicContent([product?.slug ?? ""]);
 }
 
 async function applyImageRole(productId: string, imageId: string, role: ProductImageRole) {
@@ -106,8 +111,8 @@ export async function uploadProductImages(id: string, formData: FormData) {
     if (uploadedPaths.length) await supabase.storage.from("product-images").remove(uploadedPaths);
     redirect(`/admin/products/${id}?error=Image+upload+failed.+No+new+image+records+were+kept`);
   }
-  revalidatePath(`/admin/products/${id}`);
-  revalidatePath("/admin/media");
+  const { data: product } = await supabase.from("products").select("slug").eq("id", id).maybeSingle();
+  revalidateProductPublicContent([product?.slug ?? ""]);
 }
 
 export async function updateProductImage(id: string, imageId: string, formData: FormData) {
@@ -118,7 +123,8 @@ export async function updateProductImage(id: string, imageId: string, formData: 
   const { error } = await supabase.from("product_images").update({ alt_en: text(formData, "alt_en"), alt_sv: text(formData, "alt_sv"), sort_order: number(formData, "sort_order") ?? 0 }).eq("id", imageId).eq("product_id", id);
   if (error) redirect(`/admin/products/${id}?error=Image+metadata+could+not+be+saved`);
   try { await applyImageRole(id, imageId, role as ProductImageRole); } catch { redirect(`/admin/products/${id}?error=Image+role+could+not+be+saved`); }
-  revalidatePath(`/admin/products/${id}`); revalidatePath("/admin/media");
+  const { data: product } = await supabase.from("products").select("slug").eq("id", id).maybeSingle();
+  revalidateProductPublicContent([product?.slug ?? ""]);
 }
 
 export async function deleteProductImage(id: string, imageId: string) {
@@ -131,7 +137,8 @@ export async function deleteProductImage(id: string, imageId: string) {
     const { error: storageError } = await supabase.storage.from("product-images").remove([data.storage_path]);
     if (storageError) redirect(`/admin/products/${id}?error=Image+record+was+removed%2C+but+the+storage+file+could+not+be+deleted`);
   }
-  revalidatePath(`/admin/products/${id}`); revalidatePath("/admin/media");
+  const { data: product } = await supabase.from("products").select("slug").eq("id", id).maybeSingle();
+  revalidateProductPublicContent([product?.slug ?? ""]);
 }
 
 export async function uploadProductDocument(id: string, formData: FormData) {

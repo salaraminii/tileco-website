@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { localizedMetadata, siteConfig } from "../../config/site";
 import { getPublicTeamMembers } from "../../lib/cms/public";
 import { getPublicProducts } from "../../lib/cms/products";
+import { getRequestContentBlocks } from "../../lib/cms/content";
 
 export function generateStaticParams() { return [{ locale: "en" }, { locale: "sv" }]; }
 
@@ -14,6 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
-  const [{ locale }, members, products] = await Promise.all([params, getPublicTeamMembers(), getPublicProducts()]);
-  return <main><HomePage locale={locale === "sv" ? "sv" : "en"} members={members} products={products} /></main>;
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "sv" ? "sv" : "en";
+  const [members, products, content] = await Promise.all([getPublicTeamMembers(), getPublicProducts(), getRequestContentBlocks(["homepage.hero", "homepage.professional-buyers", "homepage.architectural-inspiration", "homepage.purchasing-process", "homepage.final-cta"], locale)]);
+  return <main><HomePage locale={locale} members={members} products={products} content={content} /></main>;
 }

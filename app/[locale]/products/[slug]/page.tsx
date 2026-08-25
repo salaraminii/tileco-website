@@ -2,18 +2,27 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "../../../../components/product-detail";
 import { getPublicProductBySlug, getRelatedPublicProducts } from "../../../../lib/cms/products";
+import { getPreviewProductBySlug } from "../../../../lib/cms/products";
+import { draftMode } from "next/headers";
+import { getAdminIdentity } from "../../../../lib/admin/auth";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export const revalidate = 120;
 export const dynamicParams = true;
 
+async function productForRequest(slug: string) {
+  const preview = await draftMode();
+  if (preview.isEnabled && await getAdminIdentity()) return getPreviewProductBySlug(slug);
+  return getPublicProductBySlug(slug);
+}
+
 const nameOf = (collection: string, variant?: string) => `${collection}${variant ? ` ${variant}` : ""}`;
 const known = (value: string | null | undefined) => value && value !== "Not confirmed" ? value : null;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const product = await getPublicProductBySlug(slug);
+  const product = await productForRequest(slug);
   if (!product || (locale !== "en" && locale !== "sv")) return {};
   const name = nameOf(product.collection, product.variant);
   const detail = [product.marketingSize !== "Not confirmed" ? product.marketingSize.replace(" cm", "") : null, known(product.finish)].filter(Boolean).join(" ");
@@ -32,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { locale, slug } = await params;
-  const product = await getPublicProductBySlug(slug);
+  const product = await productForRequest(slug);
   if (!product || (locale !== "en" && locale !== "sv")) notFound();
   const relatedProducts = await getRelatedPublicProducts(product);
   return <ProductDetail locale={locale} product={product} relatedProducts={relatedProducts} />;

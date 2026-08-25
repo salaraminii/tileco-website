@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { socialLinks, type SocialLink } from "../lib/social-links";
 import { SurfaceImage } from "./surface-image";
+import type { PublicContentBlock } from "../lib/cms/content";
 
 type Locale = "en" | "sv";
 type Slide = { image: string; alt: Record<Locale, string>; copy: Record<Locale, { title: React.ReactNode; text: string }> };
@@ -14,10 +15,10 @@ const slides: Slide[] = [
   { image: "/images/application-outdoor.webp", alt: { en: "Structured porcelain tiles across a considered outdoor architectural setting", sv: "Strukturerade porslinsplattor i en genomtänkt utomhusmiljö" }, copy: { en: { title: <>Structured porcelain for <i>enduring edges.</i></>, text: "A concise range for exterior spaces and professional environments with higher use." }, sv: { title: <>Strukturerat porslin för <i>hållbara övergångar.</i></>, text: "Ett koncentrerat urval för yttre miljöer och professionella rum med högre användning." } } },
 ];
 
-export function HomeHero({ locale }: { locale: Locale }) {
+export function HomeHero({ locale, contentBlock }: { locale: Locale; contentBlock?: PublicContentBlock | null }) {
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
-  const slide = slides[active], content = slide.copy[locale];
+  const slide = slides[active], content = active === 0 ? { ...slide.copy[locale], title: contentBlock?.heading || slide.copy[locale].title, text: contentBlock?.body || slide.copy[locale].text } : slide.copy[locale];
   const changeSlide = (direction: -1 | 1) => setActive((current) => (current + direction + slides.length) % slides.length);
   const transition = reducedMotion ? { duration: 0 } : { duration: .62, ease: [0.22, 1, 0.36, 1] as const };
 

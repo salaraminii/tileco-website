@@ -3,6 +3,7 @@ import { type ReactNode } from "react";
 import { type Locale } from "../data/products";
 import { SurfaceImage } from "./surface-image";
 import { ContactSection } from "./contact-section";
+import type { PublicContentBlock } from "../lib/cms/content";
 
 const images = [
   "/images/application-bathroom.webp",
@@ -46,9 +47,10 @@ export function ApplicationsPage({ locale }: { locale: Locale }) {
   return <Shell locale={locale} label={t.apps} title={t.appTitle}><section className="container space-y-20 py-22">{names.map((name, index) => <article className={`grid gap-8 lg:grid-cols-2 lg:items-center ${index % 2 ? "lg:[&>div:first-child]:order-2" : ""}`} key={name}><div className="relative aspect-[1.3] overflow-hidden"><SurfaceImage alt={name} className="object-cover" sizes="50vw" src={images[index]} /></div><div className="lg:px-12"><h2 className="display text-5xl">{name}</h2><p className="mt-6 text-lg leading-8 text-[#585b55]">{locale === "en" ? "Tile-focused surface guidance covering suitable materials, formats, finish considerations and indoor or outdoor use." : "Ytvägledning med lämpliga material, format, ytval och användning inne eller ute."}</p><Link className="mt-8 inline-block text-[.7rem] font-bold uppercase tracking-[.12em] underline underline-offset-6" href={`/${locale}/products`}>{locale === "en" ? "Explore products" : "Utforska produkter"} ↗</Link></div></article>)}</section></Shell>;
 }
 
-export function AboutPage({ locale }: { locale: Locale }) {
+export function AboutPage({ locale, contentBlock }: { locale: Locale; contentBlock?: PublicContentBlock | null }) {
   const t = ui[locale];
-  return <Shell locale={locale} label={t.about} title={t.aboutTitle}><section className="container grid gap-10 py-24 md:grid-cols-2"><div className="relative aspect-[1.15]"><SurfaceImage alt={t.aboutTitle} className="object-cover" sizes="50vw" src="/images/tile-lobby-hero.webp" /></div><p className="self-end text-lg leading-8 text-[#585b55]">{locale === "en" ? "TileCo connects selected porcelain and ceramic production with professional buyers in Northern Europe. Our focus is material selection, procurement clarity, documentation, logistics coordination and long-term business relationships." : "TileCo kopplar utvald produktion av porslin och keramik till professionella köpare i norra Europa. Vårt fokus är materialval, tydliga inköp, dokumentation, logistiksamordning och långsiktiga affärsrelationer."}</p></section></Shell>;
+  const title = contentBlock?.heading || t.aboutTitle, label = contentBlock?.eyebrow || t.about, body = contentBlock?.body || (locale === "en" ? "TileCo connects selected porcelain and ceramic production with professional buyers in Northern Europe. Our focus is material selection, procurement clarity, documentation, logistics coordination and long-term business relationships." : "TileCo kopplar utvald produktion av porslin och keramik till professionella köpare i norra Europa. Vårt fokus är materialval, tydliga inköp, dokumentation, logistiksamordning och långsiktiga affärsrelationer.");
+  return <Shell locale={locale} label={label} title={title}><section className="container grid gap-10 py-24 md:grid-cols-2"><div className="relative aspect-[1.15]"><SurfaceImage alt={title} className="object-cover" sizes="50vw" src="/images/tile-lobby-hero.webp" /></div><p className="self-end text-lg leading-8 text-[#585b55]">{body}</p></section></Shell>;
 }
 
 type BuyerContent = {
@@ -131,13 +133,14 @@ const buyerContent: Record<Locale, BuyerContent> = {
   },
 };
 
-export function BuyersPage({ locale }: { locale: Locale }) {
+export function BuyersPage({ locale, contentBlock }: { locale: Locale; contentBlock?: PublicContentBlock | null }) {
   const t = ui[locale];
   const content = buyerContent[locale];
+  const introLabel = contentBlock?.eyebrow || (locale === "en" ? "For professional buyers" : "För professionella inköpare"), introTitle = contentBlock?.heading || content.introduction, introBody = contentBlock?.body || (locale === "en" ? "TileCo supports professional buyers sourcing porcelain and ceramic surfaces for wholesale, project and distribution requirements." : "TileCo stödjer professionella inköpare som söker porslins- och keramikytor för grossistverksamhet, projekt och distribution.");
   return <Shell locale={locale} label={t.buyers} title={t.buyerTitle}>
     <section className="container grid gap-12 py-20 md:grid-cols-[.72fr_1.28fr] md:py-28">
-      <p className="eyebrow pt-2 text-[#76776f]">01 — {locale === "en" ? "For professional buyers" : "För professionella inköpare"}</p>
-      <div><h2 className="display max-w-3xl text-4xl leading-[.98] sm:text-5xl">{content.introduction}</h2><p className="mt-8 max-w-2xl text-lg leading-8 text-[#585b55]">{locale === "en" ? "TileCo supports professional buyers sourcing porcelain and ceramic surfaces for wholesale, project and distribution requirements." : "TileCo stödjer professionella inköpare som söker porslins- och keramikytor för grossistverksamhet, projekt och distribution."}</p><ul className="mt-10 flex max-w-3xl flex-wrap gap-x-5 gap-y-3 border-t border-[#202420]/20 pt-6 text-sm text-[#585b55]">{content.audience.map((item) => <li key={item}>{item}</li>)}</ul></div>
+      <p className="eyebrow pt-2 text-[#76776f]">01 — {introLabel}</p>
+      <div><h2 className="display max-w-3xl text-4xl leading-[.98] sm:text-5xl">{introTitle}</h2><p className="mt-8 max-w-2xl text-lg leading-8 text-[#585b55]">{introBody}</p><ul className="mt-10 flex max-w-3xl flex-wrap gap-x-5 gap-y-3 border-t border-[#202420]/20 pt-6 text-sm text-[#585b55]">{content.audience.map((item) => <li key={item}>{item}</li>)}</ul></div>
     </section>
     <section className="container pb-20 md:pb-28"><div className="relative aspect-[1.55] overflow-hidden"><SurfaceImage alt={locale === "en" ? "Large-format porcelain in a hospitality interior" : "Storformatsporslin i en hotellmiljö"} className="object-cover" sizes="(max-width: 768px) 100vw, 88vw" src="/images/application-hospitality.webp" /></div></section>
     <section className="surface-dark py-20 text-[#f3f2ed] md:py-28"><div className="container"><div className="grid gap-7 pb-12 md:grid-cols-[.72fr_1.28fr]"><p className="eyebrow pt-2 text-white/55">02 — {locale === "en" ? "Capabilities" : "Kapacitet"}</p><h2 className="display max-w-3xl text-4xl leading-[.98] sm:text-5xl">{content.servicesTitle}</h2></div><div className="border-t border-white/20">{content.services.map((item, index) => <article className="grid gap-4 border-b border-white/20 py-7 sm:grid-cols-[4.5rem_minmax(11rem,.8fr)_1.2fr] sm:gap-7 md:py-9" key={item.title}><p className="eyebrow text-white/50">{String(index + 1).padStart(2, "0")}</p><h3 className="display text-2xl leading-none sm:text-3xl">{item.title}</h3><p className="max-w-xl text-sm leading-6 text-white/70">{item.description}</p></article>)}</div></div></section>
@@ -147,6 +150,6 @@ export function BuyersPage({ locale }: { locale: Locale }) {
   </Shell>;
 }
 
-export function ContactPage({ locale }: { locale: Locale }) {
-  return <main className="pt-24"><ContactSection locale={locale} /></main>;
+export function ContactPage({ locale, contentBlock }: { locale: Locale; contentBlock?: PublicContentBlock | null }) {
+  return <main className="pt-24"><ContactSection locale={locale} contentBlock={contentBlock} /></main>;
 }

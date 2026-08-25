@@ -4,11 +4,12 @@ import { unstable_cache } from "next/cache";
 import { tileProducts, type MerchandisingTag, type ProductImageQuality, type TileCategory, type TileFinish, type TileProduct } from "../../data/tile-products";
 import { createPublicClient } from "../supabase/public";
 import { createServiceClient } from "../supabase/service";
+import { cmsCacheTags } from "./revalidate";
 import type { ProductImageRow, ProductRow } from "../../types/admin";
 
 const PUBLIC_PRODUCTS_REVALIDATE_SECONDS = 120;
-/** A future Admin save hook can call revalidateTag(PUBLIC_PRODUCTS_CACHE_TAG). */
-export const PUBLIC_PRODUCTS_CACHE_TAG = "tileco-public-products";
+/** A future Admin save hook can invalidate this established public cache tag. */
+export const PUBLIC_PRODUCTS_CACHE_TAG = cmsCacheTags.products;
 
 const categoryValues: TileCategory[] = ["indoor", "outdoor", "large-format", "facade", "stair", "pool", "special"];
 const finishValues: TileFinish[] = ["Matt", "Silky Matt", "Rough Matt", "Sugar Matt", "Nano Polish", "Crystal Polish", "Matt-Spray", "Trans", "Not confirmed"];
@@ -188,6 +189,20 @@ export async function getPublicProducts() {
 
 export async function getPublicProductBySlug(slug: string) {
   return (await getPublicProducts()).find((product) => product.slug === slug) ?? null;
+}
+
+/** Server-only, request-scoped draft preview data. Call only after an admin check. */
+export async function getPreviewProductBySlug(slug: string) {
+  try {
+    const client = createServiceClient();
+    const { data: row, error } = await client.from("products").select("*").eq("slug", slug).neq("status", "archived").maybeSingle();
+    if (error || !row) return null;
+    const { data: images, error: imageError } = await client.from("product_images").select("product_id, role, url, storage_path, sort_order").eq("product_id", row.id).order("sort_order");
+    if (imageError) return null;
+    return normalizeProduct(row, images ?? [], await signedStorageUrls(images ?? []));
+  } catch {
+    return null;
+  }
 }
 
 export async function getPublicSwedenEditProducts() {

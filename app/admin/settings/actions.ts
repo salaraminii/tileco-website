@@ -1,9 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { createClient } from "../../../lib/supabase/server";
 import { requireAdmin } from "../../../lib/admin/auth";
+import { revalidateWebsiteSettingsPublicContent } from "../../../lib/cms/revalidate";
 
 const text = (data: FormData, name: string) => { const value = String(data.get(name) ?? "").trim(); return value || null; };
 export async function saveWebsiteSettings(data: FormData) {
@@ -13,5 +13,5 @@ export async function saveWebsiteSettings(data: FormData) {
   const { data: existing } = await supabase.from("website_settings").select("id").eq("singleton", true).maybeSingle();
   const { error } = existing ? await supabase.from("website_settings").update(payload).eq("id", existing.id) : await supabase.from("website_settings").insert(payload);
   if (error) redirect(`/admin/settings?error=We+could+not+save+website+settings`);
-  revalidatePath("/admin/settings"); redirect("/admin/settings?saved=1");
+  revalidateWebsiteSettingsPublicContent(); redirect("/admin/settings?saved=1");
 }

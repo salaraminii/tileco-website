@@ -18,6 +18,7 @@ import { QuickProductDiscovery } from "./quick-product-discovery";
 import { ShopByLook } from "./shop-by-look";
 import type { PublicTeamMember } from "../lib/cms/public";
 import type { TileProduct } from "../data/tile-products";
+import type { PublicContentBlock } from "../lib/cms/content";
 
 type Locale = "en" | "sv";
 const copy = {
@@ -26,11 +27,11 @@ const copy = {
 } as const;
 const imageAlt = { en: { hospitality: "Textured ceramic walls and porcelain floor tiles in a hospitality interior" }, sv: { hospitality: "Texturerade keramikväggar och porslinsgolv i en hotellmiljö" } };
 
-export function HomePage({ locale, members, products }: { locale: Locale; members: PublicTeamMember[]; products: TileProduct[] }) {
+export function HomePage({ locale, members, products, content }: { locale: Locale; members: PublicTeamMember[]; products: TileProduct[]; content: Record<string, PublicContentBlock> }) {
   const t = copy[locale], alt = imageAlt[locale];
   useEffect(() => { const go = () => { const id = location.hash.slice(1); if (id) window.setTimeout(() => scrollToHomeSection(id, matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), 40); }; go(); addEventListener("hashchange", go); return () => removeEventListener("hashchange", go); }, []);
   return <>
-    <HomeHero locale={locale}/>
+    <HomeHero locale={locale} contentBlock={content["homepage.hero"]}/>
     <QuickProductDiscovery locale={locale} products={products}/>
     <SwedenEditSection locale={locale} products={products}/>
     <ShopByLook locale={locale} products={products}/>
@@ -38,10 +39,10 @@ export function HomePage({ locale, members, products }: { locale: Locale; member
     <TransitionLine />
     <AboutSection locale={locale}/>
     <TransitionLine />
-    <CurtainTransition distance="150svh"><FeaturedPorcelain alt={alt.hospitality} allProducts={t.allProducts} featured={t.featured} label={t.featuredLabel} locale={locale} text={t.featuredText}/><ProfessionalBuyersSection locale={locale}/></CurtainTransition>
-    <ArchitecturalInspirationSection locale={locale}/>
-    <PurchasingProcessSection locale={locale}/>
-    <CommercialCtaSection locale={locale}/>
+    <CurtainTransition distance="150svh"><FeaturedPorcelain alt={alt.hospitality} allProducts={t.allProducts} featured={t.featured} label={t.featuredLabel} locale={locale} text={t.featuredText}/><ProfessionalBuyersSection locale={locale} contentBlock={content["homepage.professional-buyers"]}/></CurtainTransition>
+    <ArchitecturalInspirationSection locale={locale} contentBlock={content["homepage.architectural-inspiration"]}/>
+    <PurchasingProcessSection locale={locale} contentBlock={content["homepage.purchasing-process"]}/>
+    <CommercialCtaSection locale={locale} contentBlock={content["homepage.final-cta"]}/>
     <TransitionLine tone="dark" />
     <ContactSection id="contact" locale={locale}/>
     <ContactTeamSection locale={locale} members={members}/>
