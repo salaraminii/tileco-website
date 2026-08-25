@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { swedenEditProducts, tileProducts, type TileProduct } from "../data/tile-products";
+import type { TileProduct } from "../data/tile-products";
 import { SurfaceImage } from "./surface-image";
 
 type Locale = "en" | "sv";
@@ -12,12 +12,12 @@ const copy = { en: { eyebrow: "The Sweden Edit", title: "Surfaces selected for N
 const href = (locale: Locale, path: string) => `${locale === "sv" ? "/sv" : ""}${path}`;
 const rank = (p: TileProduct) => ({ A: 0, B: 10, C: 20 }[p.swedenPriority] + (p.marketingSize === "60×60 cm" ? 0 : p.marketingSize === "60×120 cm" ? 1 : p.category === "outdoor" ? 2 : p.category === "large-format" ? 3 : 4));
 
-export function ProductOverview({ locale, filters: routeFilters }: { locale: Locale; filters?: { type?: string; application?: string; size?: string; category?: string; finish?: string; look?: string } }) {
+export function ProductOverview({ locale, products, filters: routeFilters }: { locale: Locale; products: TileProduct[]; filters?: { type?: string; application?: string; size?: string; category?: string; finish?: string; look?: string } }) {
   const initialFilters: Filters = { ...blank, size: routeFilters?.size ?? "", finish: routeFilters?.finish ?? "", category: routeFilters?.category ?? (routeFilters?.type === "Outdoor" ? "outdoor" : ""), application: routeFilters?.application ?? "", look: routeFilters?.look ?? "" };
   const t = copy[locale], [mode, setMode] = useState<"edit" | "all">(routeFilters?.look ? "all" : "edit"), [query, setQuery] = useState(""), [filters, setFilters] = useState<Filters>(initialFilters), [open, setOpen] = useState(false);
   const routeFilterKey = [routeFilters?.type, routeFilters?.application, routeFilters?.size, routeFilters?.category, routeFilters?.finish, routeFilters?.look].join("|");
   useEffect(() => { setFilters(initialFilters); setMode(routeFilters?.look ? "all" : "edit"); setQuery(""); }, [routeFilterKey]);
-  const source = mode === "edit" ? swedenEditProducts : tileProducts;
+  const source = mode === "edit" ? products.filter((product) => product.swedenEdit) : products;
   const options = useMemo(() => ({ size: unique(source.map(p => p.marketingSize).filter(v => v !== "Not confirmed")), finish: unique(source.map(p => p.finish).filter(v => v !== "Not confirmed")), category: unique(source.map(p => p.category)), tone: unique(source.map(p => p.tone).filter((v): v is string => Boolean(v))), application: unique(source.flatMap(p => p.applications)) }), [source]);
   const visible = useMemo(() => source.filter(p => { const words = [p.collection, p.variant, p.marketingSize, p.finish, p.tone, p.category, ...p.applications].filter(Boolean).join(" ").toLowerCase(); return (!query || words.includes(query.toLowerCase())) && (!filters.size || p.marketingSize === filters.size) && (!filters.finish || p.finish === filters.finish) && (!filters.category || p.category === filters.category) && (!filters.tone || p.tone === filters.tone) && (!filters.application || p.applications.includes(filters.application)) && (!filters.look || p.merchandisingTags.includes(filters.look as TileProduct["merchandisingTags"][number])); }).sort((a,b) => rank(a) - rank(b) || a.collection.localeCompare(b.collection)), [source, query, filters]);
   const active = Object.entries(filters).filter(([, value]) => value);

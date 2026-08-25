@@ -1,33 +1,39 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "../../../../components/product-detail";
-import { getProductBySlug, tileProducts } from "../../../../data/tile-products";
+import { getPublicProductBySlug, getRelatedPublicProducts } from "../../../../lib/cms/products";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
-export function generateStaticParams() {
-  return tileProducts.flatMap((product) => [{ locale: "en", slug: product.slug }, { locale: "sv", slug: product.slug }]);
-}
+export const revalidate = 120;
+export const dynamicParams = true;
 
 const nameOf = (collection: string, variant?: string) => `${collection}${variant ? ` ${variant}` : ""}`;
 const known = (value: string | null | undefined) => value && value !== "Not confirmed" ? value : null;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getPublicProductBySlug(slug);
   if (!product || (locale !== "en" && locale !== "sv")) return {};
   const name = nameOf(product.collection, product.variant);
   const detail = [product.marketingSize !== "Not confirmed" ? product.marketingSize.replace(" cm", "") : null, known(product.finish)].filter(Boolean).join(" ");
-  const description = locale === "sv"
+  const description = (locale === "sv" ? product.seo?.descriptionSv : product.seo?.descriptionEn) || (locale === "sv"
     ? `${name}${detail ? ` ${detail}` : ""} — TileCo-yta för professionella projekt. Teknisk information finns på begäran.`
-    : `${name}${detail ? ` ${detail}` : ""} — a TileCo surface for professional projects. Technical information is available on request.`;
+    : `${name}${detail ? ` ${detail}` : ""} — a TileCo surface for professional projects. Technical information is available on request.`);
   const canonical = locale === "sv" ? `/sv/products/${slug}` : `/products/${slug}`;
-  return { title: `${name}${detail ? ` ${detail}` : ""}`, description, alternates: { canonical, languages: { en: `/products/${slug}`, sv: `/sv/products/${slug}`, "x-default": `/products/${slug}` } } };
+  const title = (locale === "sv" ? product.seo?.titleSv : product.seo?.titleEn) || `${name}${detail ? ` ${detail}` : ""}`;
+  return {
+    title,
+    description,
+    alternates: { canonical, languages: { en: `/products/${slug}`, sv: `/sv/products/${slug}`, "x-default": `/products/${slug}` } },
+    openGraph: { title, description, url: canonical, type: "website", images: [{ url: product.images.primary, alt: `${name} TileCo surface` }] },
+  };
 }
 
 export default async function Page({ params }: Props) {
   const { locale, slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getPublicProductBySlug(slug);
   if (!product || (locale !== "en" && locale !== "sv")) notFound();
-  return <ProductDetail locale={locale} product={product} />;
+  const relatedProducts = await getRelatedPublicProducts(product);
+  return <ProductDetail locale={locale} product={product} relatedProducts={relatedProducts} />;
 }

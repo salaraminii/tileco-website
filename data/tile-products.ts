@@ -30,6 +30,7 @@ export type TileProduct = {
   technical: { waterAbsorption: string | null; slipResistance: string | null; frostResistance: string | null; breakingStrength: string | null; abrasionResistance: string | null; chemicalResistance: string | null; stainResistance: string | null; };
   packing: { piecesPerBox: number | null; sqmPerBox: number | null; boxWeightKg: number | null; boxesPerPallet: number | null; sqmPerPallet: number | null; };
   documents: { technicalSheet: string | null; dop: string | null; ce: string | null; other: string[]; };
+  seo?: { titleEn: string | null; descriptionEn: string | null; titleSv: string | null; descriptionSv: string | null; };
   images: { card?: string; primary: string; detail?: string; secondary?: string; sample?: string; faces?: string[]; imageQuality: ProductImageQuality; };
 };
 

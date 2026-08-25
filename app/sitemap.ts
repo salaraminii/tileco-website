@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
-import { products } from "../data/products";
 import { siteConfig } from "../config/site";
+import { getPublicProducts } from "../lib/cms/products";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url;
+  const products = await getPublicProducts();
   const staticPaths = ["", "/products", "/collections", "/applications", "/buyers", "/about", "/contact", "/request-quote"];
   const locales = [
     { prefix: "", locale: "en" },

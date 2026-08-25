@@ -1,10 +1,10 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
-import { createClient } from "@supabase/supabase-js";
 import { createServiceClient } from "../supabase/service";
+import { createPublicClient } from "../supabase/public";
 import { siteConfig } from "../../config/site";
-import type { AdminDatabase, TeamMemberRow, WebsiteSettingsRow } from "../../types/admin";
+import type { TeamMemberRow, WebsiteSettingsRow } from "../../types/admin";
 
 export type PublicLocale = "en" | "sv";
 export type PublicTeamMember = { name: string; position_en: string | null; position_sv: string | null; email: string | null; phone: string | null; imageUrl: string; crop: string };
@@ -17,12 +17,6 @@ const fallbackTeam: PublicTeamMember[] = [
 
 const fallbackSettings: PublicWebsiteSettings = { companyName: siteConfig.name, email: siteConfig.contacts.salar.email, phone: siteConfig.contacts.salar.phone, linkedinUrl: null, instagramUrl: null, facebookUrl: null, defaultMetaTitle: null, defaultMetaDescription: null };
 
-function publicClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) throw new Error("Public CMS is not configured.");
-  return createClient<AdminDatabase>(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
-}
 function safeUrl(value: string | null) { if (!value) return null; try { const url = new URL(value); return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null; } catch { return null; } }
 async function publicTeamImage(member: Pick<TeamMemberRow, "image_url">) {
   if (!member.image_url) return null;
@@ -33,7 +27,7 @@ async function publicTeamImage(member: Pick<TeamMemberRow, "image_url">) {
 
 const readPublicTeam = unstable_cache(async (): Promise<PublicTeamMember[]> => {
   try {
-    const { data, error } = await publicClient().from("team_members").select("name, position_en, position_sv, email, phone, image_url, sort_order").eq("active", true).order("sort_order");
+    const { data, error } = await createPublicClient().from("team_members").select("name, position_en, position_sv, email, phone, image_url, sort_order").eq("active", true).order("sort_order");
     if (error || !data?.length) return fallbackTeam;
     const members = await Promise.all(data.map(async (member, index) => ({
       name: member.name,
@@ -51,7 +45,7 @@ const readPublicTeam = unstable_cache(async (): Promise<PublicTeamMember[]> => {
 
 const readPublicSettings = unstable_cache(async (): Promise<PublicWebsiteSettings> => {
   try {
-    const { data, error } = await publicClient().from("website_settings").select("*").eq("singleton", true).maybeSingle();
+    const { data, error } = await createPublicClient().from("website_settings").select("*").eq("singleton", true).maybeSingle();
     if (error || !data) return fallbackSettings;
     const settings = data as WebsiteSettingsRow;
     return { companyName: settings.company_name || fallbackSettings.companyName, email: settings.company_email || fallbackSettings.email, phone: settings.company_phone || fallbackSettings.phone, linkedinUrl: safeUrl(settings.linkedin_url), instagramUrl: safeUrl(settings.instagram_url), facebookUrl: safeUrl(settings.facebook_url), defaultMetaTitle: settings.default_meta_title || null, defaultMetaDescription: settings.default_meta_description || null };

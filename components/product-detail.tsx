@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ProductViewTracker } from "./analytics-tracker";
-import { getRelatedProducts, type TileProduct } from "../data/tile-products";
+import type { TileProduct } from "../data/tile-products";
 import { localePath } from "../lib/locale-routes";
 import { SurfaceImage } from "./surface-image";
 
@@ -10,7 +10,7 @@ const nameOf = (product: TileProduct) => `${product.collection}${product.variant
 const known = (value: string | number | null | undefined, fallback: string): string => value === null || value === undefined || value === "" || value === "Not confirmed" ? fallback : String(value);
 const distinctGalleryImages = (product: TileProduct) => [...new Set([product.images.detail, product.images.secondary, ...(product.images.faces ?? [])].filter((image): image is string => Boolean(image) && image !== product.images.primary))];
 
-export function ProductDetail({ locale, product }: { locale: Locale; product: TileProduct }) {
+export function ProductDetail({ locale, product, relatedProducts }: { locale: Locale; product: TileProduct; relatedProducts: TileProduct[] }) {
   const t = copy[locale], name = nameOf(product), productsPath = localePath(locale, "/products"), quotePath = localePath(locale, "/request-quote");
   const quoteHref = `${quotePath}?product=${encodeURIComponent(product.slug)}&inquiry=quote`, sampleHref = `${quotePath}?product=${encodeURIComponent(product.slug)}&inquiry=sample`;
   const heroSpecs = [[t.nominal, product.marketingSize], ...(product.actualSize ? [[t.actual, product.actualSize]] : []), [t.finish, known(product.finish, t.available)], [t.thickness, product.thicknessMm ? `${product.thicknessMm} mm` : t.available], [t.category, product.category]];
@@ -26,7 +26,7 @@ export function ProductDetail({ locale, product }: { locale: Locale; product: Ti
     <section className="container py-20 md:py-28"><div className="grid gap-12 lg:grid-cols-[.62fr_1.38fr]"><div><p className="eyebrow text-[var(--label)]">{t.applications}</p><h2 className="display mt-5 text-4xl leading-[.94] sm:text-5xl">{product.applications.join(" · ")}</h2></div>{galleryImages.length > 0 && <div className="grid gap-7 sm:grid-cols-2">{galleryImages.map((image, index) => <ImagePanel alt={`${name} material face ${index + 1}`} key={image} src={image}/>)}</div>}</div></section>
     <section className="gradient-mineral py-20 md:py-28"><SectionGrid label={t.technical}><dl className="grid border-t border-[#202420]/18 sm:grid-cols-2">{technical.map(([label, value]) => <Spec key={label} label={label} value={known(value, t.available)} />)}</dl></SectionGrid></section>
     <section className="container py-20 md:py-28"><SectionGrid label={t.packing}><div><dl className="grid border-t border-[#202420]/18 sm:grid-cols-2">{packing.map(([label, value]) => <Spec key={label} label={label} value={known(value, t.available)} />)}</dl><p className="mt-7 max-w-xl text-sm leading-6 text-[#585b55]">{t.packingText}</p></div></SectionGrid></section>
-    <Related locale={locale} products={getRelatedProducts(product)} title={t.related}/>
+    <Related locale={locale} products={relatedProducts} title={t.related}/>
   </main></>;
 }
 function SectionGrid({ children, label }: { children: React.ReactNode; label: string }) { return <div className="container grid gap-10 md:grid-cols-[.62fr_1.38fr]"><p className="eyebrow pt-2 text-[var(--label)]">{label}</p>{children}</div>; }

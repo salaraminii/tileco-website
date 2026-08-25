@@ -17,6 +17,7 @@ import { SwedenEditSection } from "./sweden-edit-section";
 import { QuickProductDiscovery } from "./quick-product-discovery";
 import { ShopByLook } from "./shop-by-look";
 import type { PublicTeamMember } from "../lib/cms/public";
+import type { TileProduct } from "../data/tile-products";
 
 type Locale = "en" | "sv";
 const copy = {
@@ -25,14 +26,14 @@ const copy = {
 } as const;
 const imageAlt = { en: { hospitality: "Textured ceramic walls and porcelain floor tiles in a hospitality interior" }, sv: { hospitality: "Texturerade keramikväggar och porslinsgolv i en hotellmiljö" } };
 
-export function HomePage({ locale, members }: { locale: Locale; members: PublicTeamMember[] }) {
+export function HomePage({ locale, members, products }: { locale: Locale; members: PublicTeamMember[]; products: TileProduct[] }) {
   const t = copy[locale], alt = imageAlt[locale];
   useEffect(() => { const go = () => { const id = location.hash.slice(1); if (id) window.setTimeout(() => scrollToHomeSection(id, matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), 40); }; go(); addEventListener("hashchange", go); return () => removeEventListener("hashchange", go); }, []);
   return <>
     <HomeHero locale={locale}/>
-    <QuickProductDiscovery locale={locale}/>
-    <SwedenEditSection locale={locale}/>
-    <ShopByLook locale={locale}/>
+    <QuickProductDiscovery locale={locale} products={products}/>
+    <SwedenEditSection locale={locale} products={products}/>
+    <ShopByLook locale={locale} products={products}/>
     <ApplicationsSection locale={locale}/>
     <TransitionLine />
     <AboutSection locale={locale}/>
