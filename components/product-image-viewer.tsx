@@ -49,7 +49,7 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
   const lightboxImages = uniqueImages([detail, primary, ...gallery]);
   const maxZoom = imageQuality === "low" ? 2 : imageQuality === "medium" ? 3 : 4;
   const activeImage = lightboxImages[activeIndex] ?? primary;
-  const imageClass = isLowResolution ? "object-contain p-5 sm:p-8" : "object-cover";
+  const imageClass = "object-contain p-5 sm:p-8";
 
   const resetView = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
   const close = () => { setIsOpen(false); resetView(); };
@@ -116,7 +116,7 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
       const rect = event.currentTarget.getBoundingClientRect();
       setHoverOrigin(`${clamp(((event.clientX - rect.left) / rect.width) * 100, 0, 100)}% ${clamp(((event.clientY - rect.top) / rect.height) * 100, 0, 100)}%`);
       setIsHovering(true);
-    }} onPointerLeave={() => setIsHovering(false)} className={`relative aspect-[1.06] w-full overflow-hidden bg-white text-left outline-none focus-visible:ring-2 focus-visible:ring-[#314438] focus-visible:ring-offset-4 md:cursor-zoom-in ${isLowResolution ? "mx-auto max-w-[32rem]" : ""}`}>
+    }} onPointerLeave={() => setIsHovering(false)} className={`relative aspect-[1.06] w-full overflow-hidden border border-black/[.08] bg-[#FFFFFF] text-left outline-none focus-visible:ring-2 focus-visible:ring-[#314438] focus-visible:ring-offset-4 md:cursor-zoom-in ${isLowResolution ? "mx-auto max-w-[32rem]" : ""}`}>
       <div className={reduceMotion ? "absolute inset-0" : "absolute inset-0 transition-transform duration-500 ease-out"} style={{ transform: isHovering ? "scale(1.2)" : "scale(1)", transformOrigin: hoverOrigin }}>
         <SurfaceImage alt={alt} className={imageClass} priority={priority} sizes={sizes} src={primary}/>
       </div>
