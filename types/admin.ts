@@ -75,7 +75,7 @@ export type ProductDocumentRow = {
 export type WebsiteSettingsRow = {
   id: string;
   singleton: boolean;
-  company_name: string;
+  company_name: string | null;
   company_email: string | null;
   company_phone: string | null;
   linkedin_url: string | null;
