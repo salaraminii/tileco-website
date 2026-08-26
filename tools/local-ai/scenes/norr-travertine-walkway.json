@@ -1,0 +1,8 @@
+{
+  "sourcePath": "public/images/collections/norr-travertine/primary.webp",
+  "dimensions": { "width": 1587, "height": 991 },
+  "floorPolygon": [{ "x": 0, "y": 586 }, { "x": 919, "y": 528 }, { "x": 1586, "y": 562 }, { "x": 1586, "y": 990 }, { "x": 0, "y": 990 }],
+  "mappingQuad": [{ "x": 0, "y": 510 }, { "x": 1586, "y": 562 }, { "x": 1586, "y": 990 }, { "x": 0, "y": 990 }],
+  "exclusionPolygons": [],
+  "edgeFeatherPx": 1.1
+}

@@ -2,7 +2,9 @@ import sharp from "sharp";
 
 export type Point = { x: number; y: number };
 export type TileCompositeConfig = {
-  floorPolygon: [Point, Point, Point, Point];
+  floorPolygon: Point[];
+  mappingQuad?: [Point, Point, Point, Point];
+  exclusionPolygons?: Point[][];
   columns: number;
   rows: number;
   groutPx: number;
@@ -27,12 +29,12 @@ export async function composeTileMaterial(scenePath: string, materialPath: strin
   const tile = await loadRgba(materialPath, materialSampleSize, materialSampleSize, config.materialPrefilterPx);
   const grid = buildTileGrid(tile, config.columns, config.rows, config.groutPx, config.tileVariation ?? false, config.groutColor, config.allowQuarterTurns ?? false);
   const gridMipmaps = await buildMipmaps(grid, config.mipmapLevels ?? 1);
-  const hardMask = polygonMask(scene.width, scene.height, config.floorPolygon);
+  const hardMask = floorMask(scene.width, scene.height, config.floorPolygon, config.exclusionPolygons);
   const mask = await featherMask(hardMask, scene.width, scene.height, config.edgeFeatherPx ?? 1.2);
   const lighting = await lightingMap(scene, config.lightingBlurPx ?? 28);
   const meanLighting = meanMasked(lighting.lowFrequency, hardMask);
   const composite = Buffer.from(scene.data);
-  const homography = invert3x3(homographyForRectangle(grid.width, grid.height, config.floorPolygon));
+  const homography = invert3x3(homographyForRectangle(grid.width, grid.height, config.mappingQuad ?? requireQuad(config.floorPolygon)));
   const bounds = polygonBounds(config.floorPolygon, scene.width, scene.height);
 
   for (let y = bounds.minY; y <= bounds.maxY; y += 1) for (let x = bounds.minX; x <= bounds.maxX; x += 1) {
@@ -61,6 +63,25 @@ export async function composeTileMaterial(scenePath: string, materialPath: strin
     mask: await sharp(mask, { raw: { width: scene.width, height: scene.height, channels: 1 } }).png().toBuffer(),
     lighting: await sharp(lighting.lowFrequency, { raw: { width: scene.width, height: scene.height, channels: 1 } }).png().toBuffer(),
     composite: await sharp(composite, { raw: { width: scene.width, height: scene.height, channels: 4 } }).png().toBuffer(),
+  };
+}
+
+/** Produces local-only mask diagnostics before any material is composited. */
+export async function createFloorMaskPreview(scenePath: string, config: TileCompositeConfig) {
+  const scene = await loadRgba(scenePath);
+  const hardMask = floorMask(scene.width, scene.height, config.floorPolygon, config.exclusionPolygons);
+  const mask = await featherMask(hardMask, scene.width, scene.height, config.edgeFeatherPx ?? 1.2);
+  const overlay = Buffer.from(scene.data);
+  for (let index = 0; index < mask.length; index += 1) {
+    if (!mask[index]) continue;
+    const target = index * 4; const alpha = (mask[index] / 255) * 0.32;
+    overlay[target] = Math.round(overlay[target] * (1 - alpha) + 48 * alpha);
+    overlay[target + 1] = Math.round(overlay[target + 1] * (1 - alpha) + 142 * alpha);
+    overlay[target + 2] = Math.round(overlay[target + 2] * (1 - alpha) + 92 * alpha);
+  }
+  return {
+    mask: await sharp(mask, { raw: { width: scene.width, height: scene.height, channels: 1 } }).png().toBuffer(),
+    overlay: await sharp(overlay, { raw: { width: scene.width, height: scene.height, channels: 4 } }).png().toBuffer(),
   };
 }
 
@@ -168,6 +189,20 @@ function polygonMask(width: number, height: number, polygon: Point[]) {
   const mask = Buffer.alloc(width * height);
   for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) if (insidePolygon({ x: x + 0.5, y: y + 0.5 }, polygon)) mask[y * width + x] = 255;
   return mask;
+}
+
+function floorMask(width: number, height: number, floor: Point[], exclusions?: Point[][]) {
+  const mask = polygonMask(width, height, floor);
+  for (const exclusion of exclusions ?? []) {
+    const excluded = polygonMask(width, height, exclusion);
+    for (let index = 0; index < mask.length; index += 1) if (excluded[index]) mask[index] = 0;
+  }
+  return mask;
+}
+
+function requireQuad(points: Point[]): [Point, Point, Point, Point] {
+  if (points.length !== 4) throw new Error("A mappingQuad is required when a floor polygon has more than four points.");
+  return points as [Point, Point, Point, Point];
 }
 
 function insidePolygon(point: Point, polygon: Point[]) {
