@@ -1,0 +1,10 @@
+{
+  "floorPolygon": [{ "x": 0, "y": 468 }, { "x": 1194, "y": 505 }, { "x": 1534, "y": 1008 }, { "x": 0, "y": 1023 }],
+  "columns": 7,
+  "rows": 5,
+  "groutPx": 5,
+  "materialOpacity": 0.91,
+  "edgeFeatherPx": 1.1,
+  "lightingBlurPx": 32,
+  "tileVariation": true
+}

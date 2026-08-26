@@ -9,6 +9,7 @@ export type TileCompositeConfig = {
   materialOpacity: number;
   edgeFeatherPx?: number;
   lightingBlurPx?: number;
+  tileVariation?: boolean;
 };
 
 type RgbaImage = { data: Buffer; width: number; height: number };
@@ -17,7 +18,7 @@ type RgbaImage = { data: Buffer; width: number; height: number };
 export async function composeTileMaterial(scenePath: string, materialPath: string, config: TileCompositeConfig) {
   const scene = await loadRgba(scenePath);
   const tile = await loadRgba(materialPath, 160, 160);
-  const grid = buildTileGrid(tile, config.columns, config.rows, config.groutPx);
+  const grid = buildTileGrid(tile, config.columns, config.rows, config.groutPx, config.tileVariation ?? false);
   const hardMask = polygonMask(scene.width, scene.height, config.floorPolygon);
   const mask = await featherMask(hardMask, scene.width, scene.height, config.edgeFeatherPx ?? 1.2);
   const lighting = await lightingMap(scene, config.lightingBlurPx ?? 28);
@@ -79,7 +80,7 @@ async function loadRgba(path: string, width?: number, height?: number): Promise<
   return { data: raw.data, width: raw.info.width, height: raw.info.height };
 }
 
-function buildTileGrid(tile: RgbaImage, columns: number, rows: number, grout: number): RgbaImage {
+function buildTileGrid(tile: RgbaImage, columns: number, rows: number, grout: number, varyTiles: boolean): RgbaImage {
   const width = columns * tile.width + (columns - 1) * grout;
   const height = rows * tile.height + (rows - 1) * grout;
   const data = Buffer.alloc(width * height * 4);
@@ -87,17 +88,29 @@ function buildTileGrid(tile: RgbaImage, columns: number, rows: number, grout: nu
   const groutColor = [168, 162, 148, 255];
   for (let index = 0; index < width * height; index += 1) groutColor.forEach((value, channel) => { data[index * 4 + channel] = value; });
   for (let row = 0; row < rows; row += 1) for (let column = 0; column < columns; column += 1) {
-    const brightness = [0.97, 1, 1.02, 0.99][(row + column) % 4];
+    const variation = varyTiles ? (row * columns + column) % 4 : 0;
+    const brightness = varyTiles ? [0.97, 1, 1.02, 0.99][variation] : 1;
     const xOffset = column * (tile.width + grout);
     const yOffset = row * (tile.height + grout);
     for (let y = 0; y < tile.height; y += 1) for (let x = 0; x < tile.width; x += 1) {
-      const source = (y * tile.width + x) * 4;
+      const materialPoint = tileVariationPoint(x, y, tile.width, tile.height, variation);
+      const source = (materialPoint.y * tile.width + materialPoint.x) * 4;
       const target = ((yOffset + y) * width + xOffset + x) * 4;
       for (let channel = 0; channel < 3; channel += 1) data[target + channel] = Math.max(0, Math.min(255, Math.round(tile.data[source + channel] * brightness)));
       data[target + 3] = 255;
     }
   }
   return { data, width, height };
+}
+
+/** Keeps each module square while introducing restrained, deterministic material variation. */
+function tileVariationPoint(x: number, y: number, width: number, height: number, variation: number) {
+  const insetX = Math.max(1, Math.round(width * 0.045));
+  const insetY = Math.max(1, Math.round(height * 0.045));
+  if (variation === 1) return { x: (x + insetX) % width, y: (y + insetY) % height };
+  if (variation === 2) return { x: Math.min(width - 1, y), y: width - 1 - x };
+  if (variation === 3) return { x: width - 1 - ((x + insetX) % width), y: height - 1 - ((y + insetY) % height) };
+  return { x, y };
 }
 
 function polygonMask(width: number, height: number, polygon: Point[]) {
