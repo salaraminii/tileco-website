@@ -66,6 +66,9 @@ const verifiedProductImages: Record<string, TileProduct["images"]> = {
   "tokyo-silver": materialImages("tokyo", "medium"),
   "cafu-silver": materialImages("cafu/silver", "medium"), "cafu-gray": materialImages("cafu/gray", "medium"),
   "marrica-silver": materialImages("marrica/silver", "medium"), "marrica-gray": materialImages("marrica/gray", "medium"),
+  "cafu-grafito": materialImages("cafu/grafito", "medium"), "marrica-grafito": materialImages("marrica/grafito", "medium"),
+  "carrara-classic": materialImages("carrara/classic", "medium"),
+  "kanzas-silver-80-160-cm": materialImages("kanzas/silver-80-160", "medium"), "kanzas-grafito-80-160-cm": materialImages("kanzas/grafito-80-160", "medium"),
   "tokyo-cream-75-150-cm": materialImages("tokyo/cream-75-150", "medium", true), "tokyo-silver-75-150-cm": materialImages("tokyo/silver-75-150", "medium", true), "tokyo-beige-80-120-cm": materialImages("tokyo/beige-80-120", "low"),
   "calacatta-gold-80-160-cm": materialImages("calacatta/gold-80-160", "medium"), "falcon-cream-80-160-cm": materialImages("falcon/cream-80-160", "medium"),
 };
