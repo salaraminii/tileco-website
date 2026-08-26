@@ -62,6 +62,10 @@ const verifiedProductImages: Record<string, TileProduct["images"]> = {
   "pietra-a1": materialImages("pietra/a1", "low"), "pietra-a2": materialImages("pietra/a2", "low"), "pietra-a4": materialImages("pietra/a4", "low"),
   "raphael-cream": materialImages("raphael/cream", "low"), "raphael-silver": materialImages("raphael/silver", "low"), "raphael-gray": materialImages("raphael/gray", "low"), "raphael-grafito": materialImages("raphael/grafito", "low"),
   "zagalo-cream-rocky": materialImages("zagalo/cream-rocky", "low"), "zagalo-silver-rocky": materialImages("zagalo/silver-rocky", "low"), "zagalo-grafito-rocky": materialImages("zagalo/grafito-rocky", "low"),
+  "kanzas-silver": materialImages("kanzas/silver-60-120", "medium"),
+  "tokyo-silver": materialImages("tokyo", "medium"),
+  "cafu-silver": materialImages("cafu/silver", "medium"), "cafu-gray": materialImages("cafu/gray", "medium"),
+  "marrica-silver": materialImages("marrica/silver", "medium"), "marrica-gray": materialImages("marrica/gray", "medium"),
   "tokyo-cream-75-150-cm": materialImages("tokyo/cream-75-150", "medium", true), "tokyo-silver-75-150-cm": materialImages("tokyo/silver-75-150", "medium", true), "tokyo-beige-80-120-cm": materialImages("tokyo/beige-80-120", "low"),
   "calacatta-gold-80-160-cm": materialImages("calacatta/gold-80-160", "medium"), "falcon-cream-80-160-cm": materialImages("falcon/cream-80-160", "medium"),
 };
