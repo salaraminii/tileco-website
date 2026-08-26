@@ -10,6 +10,12 @@ export type TileCompositeConfig = {
   edgeFeatherPx?: number;
   lightingBlurPx?: number;
   tileVariation?: boolean;
+  groutColor?: [number, number, number];
+  materialSampleSize?: number;
+  allowQuarterTurns?: boolean;
+  mipmapLevels?: number;
+  materialPrefilterPx?: number;
+  renderScale?: number;
 };
 
 type RgbaImage = { data: Buffer; width: number; height: number };
@@ -17,8 +23,10 @@ type RgbaImage = { data: Buffer; width: number; height: number };
 /** Deterministically maps actual material pixels into a documented floor plane. */
 export async function composeTileMaterial(scenePath: string, materialPath: string, config: TileCompositeConfig) {
   const scene = await loadRgba(scenePath);
-  const tile = await loadRgba(materialPath, 160, 160);
-  const grid = buildTileGrid(tile, config.columns, config.rows, config.groutPx, config.tileVariation ?? false);
+  const materialSampleSize = config.materialSampleSize ?? 160;
+  const tile = await loadRgba(materialPath, materialSampleSize, materialSampleSize, config.materialPrefilterPx);
+  const grid = buildTileGrid(tile, config.columns, config.rows, config.groutPx, config.tileVariation ?? false, config.groutColor, config.allowQuarterTurns ?? false);
+  const gridMipmaps = await buildMipmaps(grid, config.mipmapLevels ?? 1);
   const hardMask = polygonMask(scene.width, scene.height, config.floorPolygon);
   const mask = await featherMask(hardMask, scene.width, scene.height, config.edgeFeatherPx ?? 1.2);
   const lighting = await lightingMap(scene, config.lightingBlurPx ?? 28);
@@ -32,14 +40,16 @@ export async function composeTileMaterial(scenePath: string, materialPath: strin
     if (!mask[maskIndex]) continue;
     const source = project(homography, x, y);
     if (source.x < 0 || source.y < 0 || source.x >= grid.width || source.y >= grid.height) continue;
-    const sourceIndex = (Math.floor(source.y) * grid.width + Math.floor(source.x)) * 4;
     const targetIndex = maskIndex * 4;
     const diffuse = Math.max(0.82, Math.min(1.1, lighting.lowFrequency[maskIndex] / meanLighting));
     const contact = Math.max(0.88, Math.min(1.04, lighting.original[maskIndex] / Math.max(1, lighting.lowFrequency[maskIndex])));
     const illumination = diffuse * contact;
     const alpha = config.materialOpacity * (mask[maskIndex] / 255);
     for (let channel = 0; channel < 3; channel += 1) {
-      const material = Math.max(0, Math.min(255, grid.data[sourceIndex + channel] * illumination));
+      const footprint = projectedFootprint(homography, x, y);
+      const mipLevel = Math.min(gridMipmaps.length - 1, Math.max(0, Math.floor(Math.log2(Math.max(1, footprint)))));
+      const scale = 2 ** mipLevel;
+      const material = Math.max(0, Math.min(255, sampleGrid(gridMipmaps[mipLevel], source.x / scale, source.y / scale, channel) * illumination));
       composite[targetIndex + channel] = Math.round(scene.data[targetIndex + channel] * (1 - alpha) + material * alpha);
     }
     composite[targetIndex + 3] = 255;
@@ -54,8 +64,48 @@ export async function composeTileMaterial(scenePath: string, materialPath: strin
   };
 }
 
+async function buildMipmaps(grid: RgbaImage, levels: number): Promise<RgbaImage[]> {
+  const mipmaps = [grid];
+  for (let level = 1; level < levels; level += 1) {
+    const previous = mipmaps[level - 1];
+    if (previous.width < 4 || previous.height < 4) break;
+    const raw = await sharp(previous.data, { raw: { width: previous.width, height: previous.height, channels: 4 } })
+      .resize(Math.max(1, Math.floor(previous.width / 2)), Math.max(1, Math.floor(previous.height / 2)), { kernel: sharp.kernel.lanczos3 })
+      .raw().toBuffer({ resolveWithObject: true });
+    mipmaps.push({ data: raw.data, width: raw.info.width, height: raw.info.height });
+  }
+  return mipmaps;
+}
+
+function projectedFootprint(inverseHomography: number[][], x: number, y: number) {
+  const at = project(inverseHomography, x, y);
+  const horizontal = project(inverseHomography, x + 1, y);
+  const vertical = project(inverseHomography, x, y + 1);
+  return Math.max(Math.hypot(horizontal.x - at.x, horizontal.y - at.y), Math.hypot(vertical.x - at.x, vertical.y - at.y));
+}
+
+function sampleGrid(grid: RgbaImage, x: number, y: number, channel: number) {
+  const left = Math.floor(x); const top = Math.floor(y);
+  const right = Math.min(grid.width - 1, left + 1); const bottom = Math.min(grid.height - 1, top + 1);
+  const horizontal = x - left; const vertical = y - top;
+  const at = (sampleX: number, sampleY: number) => grid.data[(sampleY * grid.width + sampleX) * 4 + channel];
+  const topValue = at(left, top) * (1 - horizontal) + at(right, top) * horizontal;
+  const bottomValue = at(left, bottom) * (1 - horizontal) + at(right, bottom) * horizontal;
+  return topValue * (1 - vertical) + bottomValue * vertical;
+}
+
 async function featherMask(mask: Buffer, width: number, height: number, radius: number) {
-  return sharp(mask, { raw: { width, height, channels: 1 } }).blur(radius).raw().toBuffer();
+  if (radius <= 0) return mask;
+  // Keep this as a one-channel buffer. Sharp expands grayscale raw buffers during
+  // blur, which makes the later per-pixel mask lookup address the wrong channel.
+  const feathered = Buffer.from(mask);
+  for (let y = 1; y < height - 1; y += 1) for (let x = 1; x < width - 1; x += 1) {
+    const index = y * width + x;
+    let sum = 0;
+    for (let offsetY = -1; offsetY <= 1; offsetY += 1) for (let offsetX = -1; offsetX <= 1; offsetX += 1) sum += mask[(y + offsetY) * width + x + offsetX];
+    feathered[index] = Math.round(sum / 9);
+  }
+  return feathered;
 }
 
 async function lightingMap(scene: RgbaImage, blur: number) {
@@ -74,18 +124,19 @@ function meanMasked(values: Buffer, mask: Buffer) {
   return count ? sum / count : 255;
 }
 
-async function loadRgba(path: string, width?: number, height?: number): Promise<RgbaImage> {
+async function loadRgba(path: string, width?: number, height?: number, prefilterPx?: number): Promise<RgbaImage> {
   const image = sharp(path).ensureAlpha();
+  if (prefilterPx && prefilterPx > 0) image.blur(prefilterPx);
   const raw = width && height ? await image.resize(width, height, { fit: "cover" }).raw().toBuffer({ resolveWithObject: true }) : await image.raw().toBuffer({ resolveWithObject: true });
   return { data: raw.data, width: raw.info.width, height: raw.info.height };
 }
 
-function buildTileGrid(tile: RgbaImage, columns: number, rows: number, grout: number, varyTiles: boolean): RgbaImage {
+function buildTileGrid(tile: RgbaImage, columns: number, rows: number, grout: number, varyTiles: boolean, groutRgb?: [number, number, number], allowQuarterTurns = false): RgbaImage {
   const width = columns * tile.width + (columns - 1) * grout;
   const height = rows * tile.height + (rows - 1) * grout;
   const data = Buffer.alloc(width * height * 4);
   data.fill(255);
-  const groutColor = [168, 162, 148, 255];
+  const groutColor = [...(groutRgb ?? [168, 162, 148]), 255];
   for (let index = 0; index < width * height; index += 1) groutColor.forEach((value, channel) => { data[index * 4 + channel] = value; });
   for (let row = 0; row < rows; row += 1) for (let column = 0; column < columns; column += 1) {
     const variation = varyTiles ? (row * columns + column) % 4 : 0;
@@ -93,7 +144,7 @@ function buildTileGrid(tile: RgbaImage, columns: number, rows: number, grout: nu
     const xOffset = column * (tile.width + grout);
     const yOffset = row * (tile.height + grout);
     for (let y = 0; y < tile.height; y += 1) for (let x = 0; x < tile.width; x += 1) {
-      const materialPoint = tileVariationPoint(x, y, tile.width, tile.height, variation);
+      const materialPoint = tileVariationPoint(x, y, tile.width, tile.height, variation, allowQuarterTurns);
       const source = (materialPoint.y * tile.width + materialPoint.x) * 4;
       const target = ((yOffset + y) * width + xOffset + x) * 4;
       for (let channel = 0; channel < 3; channel += 1) data[target + channel] = Math.max(0, Math.min(255, Math.round(tile.data[source + channel] * brightness)));
@@ -104,11 +155,11 @@ function buildTileGrid(tile: RgbaImage, columns: number, rows: number, grout: nu
 }
 
 /** Keeps each module square while introducing restrained, deterministic material variation. */
-function tileVariationPoint(x: number, y: number, width: number, height: number, variation: number) {
+function tileVariationPoint(x: number, y: number, width: number, height: number, variation: number, allowQuarterTurns: boolean) {
   const insetX = Math.max(1, Math.round(width * 0.045));
   const insetY = Math.max(1, Math.round(height * 0.045));
   if (variation === 1) return { x: (x + insetX) % width, y: (y + insetY) % height };
-  if (variation === 2) return { x: Math.min(width - 1, y), y: width - 1 - x };
+  if (variation === 2) return allowQuarterTurns ? { x: Math.min(width - 1, y), y: width - 1 - x } : { x: (x + insetX * 2) % width, y: (y + insetY * 2) % height };
   if (variation === 3) return { x: width - 1 - ((x + insetX) % width), y: height - 1 - ((y + insetY) % height) };
   return { x, y };
 }
