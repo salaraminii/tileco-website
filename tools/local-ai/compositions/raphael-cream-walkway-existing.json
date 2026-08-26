@@ -1,0 +1,9 @@
+{
+  "floorPolygon": [{ "x": 0, "y": 575 }, { "x": 1135, "y": 502 }, { "x": 1585, "y": 675 }, { "x": 0, "y": 990 }],
+  "columns": 7,
+  "rows": 4,
+  "groutPx": 5,
+  "materialOpacity": 0.9,
+  "edgeFeatherPx": 1.1,
+  "lightingBlurPx": 30
+}
