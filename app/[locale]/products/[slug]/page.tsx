@@ -5,6 +5,8 @@ import { getPublicProductBySlug, getPublicProductFamily, getRelatedPublicProduct
 import { getPreviewProductBySlug } from "../../../../lib/cms/products";
 import { draftMode } from "next/headers";
 import { getAdminIdentity } from "../../../../lib/admin/auth";
+import { JsonLd } from "../../../../components/json-ld";
+import { breadcrumbSchema, productSchema } from "../../../../lib/seo/structured-data";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -44,5 +46,7 @@ export default async function Page({ params }: Props) {
   const product = await productForRequest(slug);
   if (!product || (locale !== "en" && locale !== "sv")) notFound();
   const [relatedProducts, familyProducts] = await Promise.all([getRelatedPublicProducts(product), getPublicProductFamily(product)]);
-  return <ProductDetail familyProducts={familyProducts} locale={locale} product={product} relatedProducts={relatedProducts} />;
+  const name = nameOf(product.collection, product.variant);
+  const home = locale === "sv" ? "/sv" : "/";
+  return <><JsonLd data={productSchema(product, locale)} /><JsonLd data={breadcrumbSchema([{ name: locale === "sv" ? "Hem" : "Home", path: home }, { name: locale === "sv" ? "Produkter" : "Products", path: `${home === "/" ? "" : "/sv"}/products` }, { name: product.collection, path: `${home === "/" ? "" : "/sv"}/collections` }, { name, path: `${home === "/" ? "" : "/sv"}/products/${product.slug}` }])} /><ProductDetail familyProducts={familyProducts} locale={locale} product={product} relatedProducts={relatedProducts} /></>;
 }
