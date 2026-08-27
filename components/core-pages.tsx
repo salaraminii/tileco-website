@@ -3,7 +3,9 @@ import { type ComponentProps, type ReactNode } from "react";
 import { type Locale } from "../data/products";
 import { SurfaceImage } from "./surface-image";
 import { ContactSection } from "./contact-section";
+import { ContactDetails } from "./contact-details";
 import type { PublicContentBlock } from "../lib/cms/content";
+import { siteConfig } from "../config/site";
 
 // Legacy page copy still constructs a locale prefix. English is public at the
 // root, so normalize only that prefix while keeping Swedish routes intact.
@@ -56,7 +58,7 @@ export function ApplicationsPage({ locale }: { locale: Locale }) {
 
 export function AboutPage({ locale, contentBlock }: { locale: Locale; contentBlock?: PublicContentBlock | null }) {
   const t = ui[locale];
-  const title = contentBlock?.heading || t.aboutTitle, label = contentBlock?.eyebrow || t.about, body = contentBlock?.body || (locale === "en" ? "TileCo connects selected porcelain and ceramic production with professional buyers in Northern Europe. We bring material selection, project sourcing, available documentation, procurement clarity and supply coordination into one considered B2B conversation — built for long-term working relationships." : "TileCo kopplar utvald produktion av porslin och keramik till professionella köpare i norra Europa. Vi samlar materialval, projektsourcing, tillgänglig dokumentation, tydliga inköp och leveranssamordning i ett genomtänkt B2B-samtal — byggt för långsiktiga affärsrelationer.");
+  const title = locale === "en" ? "About Us" : "Om oss", label = locale === "en" ? "About Us" : "Om oss", body = siteConfig.business.about[locale];
   return <Shell compact locale={locale} label={label} title={title}><section className="container grid gap-10 py-16 md:grid-cols-2 md:py-20"><div className="relative aspect-[1.15] overflow-hidden bg-[#d8d3c6]"><SurfaceImage alt={locale === "en" ? "Concrete-look porcelain in a considered architectural sourcing setting" : "Betongliknande porslin i en genomtänkt arkitektonisk miljö"} className="object-cover" sizes="(max-width: 767px) calc(100vw - 2.5rem), 50vw" src="/images/collections/cento-concrete/primary.webp" /></div><p className="self-end text-lg leading-8 text-[#585b55]">{body}</p></section></Shell>;
 }
 
@@ -158,5 +160,5 @@ export function BuyersPage({ locale, contentBlock }: { locale: Locale; contentBl
 }
 
 export function ContactPage({ locale, contentBlock }: { locale: Locale; contentBlock?: PublicContentBlock | null }) {
-  return <main className="pt-24"><ContactSection locale={locale} contentBlock={contentBlock} /></main>;
+  return <main className="pt-24"><ContactDetails locale={locale}/><ContactSection locale={locale} contentBlock={contentBlock} /></main>;
 }
