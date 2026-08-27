@@ -9,13 +9,25 @@ import { SurfaceImage } from "./surface-image";
 type Locale = "en" | "sv";
 type FilterKey = "size" | "colour" | "application" | "surface" | "environment";
 type ActiveFilters = Record<FilterKey, string[]>;
+type FinishGroup = "all" | "matt" | "polished" | "glossy";
+const finishGroups: Record<Exclude<FinishGroup, "all">, string[]> = { matt: ["Matt", "Silky Matt", "Matt-Spray"], polished: ["Nano Polish", "Crystal Polish", "Polished"], glossy: ["Glossy", "Glossy-Reactive"] };
 const copy = {
   en: { title: "Surfaces selected for professional projects.", text: "Explore TileCo surface families by format, finish and application. Choose a direction, then refine the material conversation with our team.", edit: "Sweden Edit", all: "All surfaces", search: "Search surfaces", families: "families", surfaces: "surface options", colours: "Available colours", sizes: "Available formats", types: "Available types", view: "Choose options", quote: "Request pricing", filter: "Filter", filters: "Filters", clear: "Clear all", apply: "Apply", noResults: "No surfaces match these filters.", noResultsText: "Try removing one or more filters, or discuss your project with us.", discuss: "Discuss a project", size: "Size", application: "Application", surface: "Surface / look", environment: "Indoor / outdoor" },
   sv: { title: "Ytor utvalda för professionella projekt.", text: "Utforska TileCos ytfamiljer efter format, yta och användning. Välj en riktning och förfina sedan materialsamtalet med vårt team.", edit: "Sverigeurval", all: "Alla ytor", search: "Sök ytor", families: "familjer", surfaces: "ytalternativ", colours: "Tillgängliga kulörer", sizes: "Tillgängliga format", types: "Tillgängliga typer", view: "Välj alternativ", quote: "Begär pris", filter: "Filtrera", filters: "Filter", clear: "Rensa alla", apply: "Använd", noResults: "Inga ytor matchar filtren.", noResultsText: "Ta bort ett eller flera filter eller diskutera ert projekt med oss.", discuss: "Diskutera ett projekt", size: "Format", application: "Användning", surface: "Yta / uttryck", environment: "Inomhus / utomhus" },
 } as const;
 const href = (locale: Locale, slug: string) => `${locale === "sv" ? "/sv" : ""}/products/${slug}`;
 
+const finishLabels = { en: { all: "All", matt: "Matt", polished: "Polished", glossy: "Glossy", label: "Finish" }, sv: { all: "Alla", matt: "Matt", polished: "Polerad", glossy: "Glansig", label: "Ytbehandling" } } as const;
+
 export function ProductOverview({ locale, products, filters = {} }: { locale: Locale; products: TileProduct[]; filters?: { type?: string; application?: string; size?: string; category?: string; finish?: string; look?: string } }) {
+  const [finishGroup, setFinishGroup] = useState<FinishGroup>("all");
+  const labels = finishLabels[locale] as Record<FinishGroup, string> & { label: string };
+  const groups = (["matt", "polished", "glossy"] as const).filter((group) => products.some((product) => finishGroups[group].includes(product.finish)));
+  const filtered = finishGroup === "all" ? products : products.filter((product) => finishGroups[finishGroup].includes(product.finish));
+  return <><div className="container pt-8"><div aria-label={labels.label} className="flex max-w-full gap-2 overflow-x-auto border-y border-[#202420]/18 py-3" role="tablist">{(["all", ...groups] as FinishGroup[]).map((group) => <button aria-selected={finishGroup === group} className={`min-h-10 shrink-0 border px-4 text-[.68rem] font-bold uppercase tracking-[.11em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#314438] ${finishGroup === group ? "border-[#314438] bg-[#314438] text-[#f7f5ef]" : "border-[#202420]/20 text-[#303a31] hover:border-[#314438]"}`} key={group} onClick={() => setFinishGroup(group)} role="tab" type="button">{labels[group]}</button>)}</div></div><LegacyProductOverview filters={filters} locale={locale} products={filtered}/></>;
+}
+
+function LegacyProductOverview({ locale, products, filters = {} }: { locale: Locale; products: TileProduct[]; filters?: { type?: string; application?: string; size?: string; category?: string; finish?: string; look?: string } }) {
   const t = copy[locale];
   const [mode, setMode] = useState<"edit" | "all">("edit");
   const [query, setQuery] = useState("");
