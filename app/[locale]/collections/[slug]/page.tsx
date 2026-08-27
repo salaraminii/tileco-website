@@ -14,7 +14,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!collection || (locale !== "en" && locale !== "sv")) return {};
   const content = collection.copy[locale];
   const canonical = locale === "sv" ? `/sv/collections/${slug}` : `/collections/${slug}`;
-  return { title: content.name, description: content.description, alternates: { canonical, languages: { en: `/collections/${slug}`, sv: `/sv/collections/${slug}`, "x-default": `/collections/${slug}` } }, openGraph: { title: content.name, description: content.description, url: canonical, images: [{ url: collection.image, alt: content.imageAlt }] } };
+  const title = locale === "en" ? `${content.name} for Architectural Projects | TileCo` : `${content.name} för arkitekturprojekt | TileCo`;
+  return { title, description: content.description, alternates: { canonical, languages: { en: `/collections/${slug}`, sv: `/sv/collections/${slug}`, "x-default": `/collections/${slug}` } }, openGraph: { title, description: content.description, url: canonical, images: [{ url: collection.image, alt: content.imageAlt }] } };
 }
 
 export default async function Page({ params }: Props) {
