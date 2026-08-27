@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CollectionsPage } from "../../../components/collections-page";
+import { ProductOverview } from "../../../components/product-overview";
 import { getPublicProducts } from "../../../lib/cms/products";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -15,5 +15,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const [{ locale }, products] = await Promise.all([params, getPublicProducts()]);
   if (locale !== "en" && locale !== "sv") notFound();
-  return <CollectionsPage locale={locale} products={products}/>;
+  return <ProductOverview locale={locale} products={products}/>;
 }
