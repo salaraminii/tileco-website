@@ -8,6 +8,7 @@ import { cmsCacheTags } from "./revalidate";
 import type { ProductImageRow, ProductRow } from "../../types/admin";
 
 const PUBLIC_PRODUCTS_REVALIDATE_SECONDS = 120;
+const PUBLIC_HIDDEN_PRODUCT_SLUGS = new Set(["kanzas-cream-80-160-cm", "armita", "aysan", "anet", "sky-series"]);
 /** A future Admin save hook can invalidate this established public cache tag. */
 export const PUBLIC_PRODUCTS_CACHE_TAG = cmsCacheTags.products;
 
@@ -17,6 +18,10 @@ const placeholder = {
   card: "/images/products/product-placeholder-card.webp",
   primary: "/images/products/product-placeholder.webp",
 };
+
+function filterPublicProducts(products: TileProduct[]) {
+  return products.filter((product) => !PUBLIC_HIDDEN_PRODUCT_SLUGS.has(product.slug));
+}
 
 type PublicImageRow = Pick<ProductImageRow, "product_id" | "role" | "url" | "storage_path" | "sort_order" | "source_type">;
 
@@ -166,27 +171,27 @@ const readPublicProducts = unstable_cache(async (): Promise<TileProduct[]> => {
     const { data: rows, error: productError } = await client.from("products").select("*").eq("status", "published").order("sort_order").order("slug");
     if (productError || !rows?.length) {
       console.warn("TileCo public product CMS fallback: published products unavailable.");
-      return tileProducts;
+      return filterPublicProducts(tileProducts);
     }
 
     const { data: imageRows, error: imageError } = await client.from("product_images").select("product_id, role, url, storage_path, sort_order, source_type").in("product_id", rows.map((row) => row.id)).order("sort_order");
     if (imageError) {
       console.warn("TileCo public product CMS fallback: product images unavailable.");
-      return tileProducts;
+      return filterPublicProducts(tileProducts);
     }
 
     const signedUrls = await signedStorageUrls(imageRows ?? []);
     const imagesByProduct = new Map<string, PublicImageRow[]>();
     for (const image of imageRows ?? []) imagesByProduct.set(image.product_id, [...(imagesByProduct.get(image.product_id) ?? []), image]);
-    const normalized = rows.map((row) => normalizeProduct(row, imagesByProduct.get(row.id) ?? [], signedUrls)).filter((product): product is TileProduct => Boolean(product));
+    const normalized = filterPublicProducts(rows.map((row) => normalizeProduct(row, imagesByProduct.get(row.id) ?? [], signedUrls)).filter((product): product is TileProduct => Boolean(product)));
     if (!normalized.length) {
       console.warn("TileCo public product CMS fallback: published product data could not be normalized.");
-      return tileProducts;
+      return filterPublicProducts(tileProducts);
     }
     return normalized;
   } catch {
     console.warn("TileCo public product CMS fallback: query failed.");
-    return tileProducts;
+    return filterPublicProducts(tileProducts);
   }
 }, [PUBLIC_PRODUCTS_CACHE_TAG], { revalidate: PUBLIC_PRODUCTS_REVALIDATE_SECONDS, tags: [PUBLIC_PRODUCTS_CACHE_TAG] });
 

@@ -3,6 +3,16 @@ import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const legacyFalconRedirects: Record<string, string> = {
+    "falcon-silver-80-160-cm": "falcon-white-80-160-cm",
+    "falcon-gray-80-160-cm": "falcon-black-80-160-cm",
+  };
+  const falconMatch = pathname.match(/^\/(?:(en|sv)\/)?products\/(falcon-silver-80-160-cm|falcon-gray-80-160-cm)$/);
+  if (falconMatch) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = `${falconMatch[1] === "sv" ? "/sv" : ""}/products/${legacyFalconRedirects[falconMatch[2]]}`;
+    return NextResponse.redirect(destination, 308);
+  }
 
   // English is the default public locale. Keep historic /en links working,
   // while ensuring crawlers and visitors land on the canonical URL.
