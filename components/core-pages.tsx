@@ -3,7 +3,6 @@ import { type ComponentProps, type ReactNode } from "react";
 import { type Locale } from "../data/products";
 import { SurfaceImage } from "./surface-image";
 import { ContactSection } from "./contact-section";
-import { ContactDetails } from "./contact-details";
 import { ContactTeamSection } from "./contact-team-section";
 import type { PublicTeamMember } from "../lib/cms/public";
 import type { PublicContentBlock } from "../lib/cms/content";
@@ -15,7 +14,6 @@ function Link({ href, ...props }: ComponentProps<typeof NextLink>) {
   const publicHref = typeof href === "string" && href.startsWith("/en/") ? href.slice(3) : href;
   return <NextLink href={publicHref} {...props}/>;
 }
-
 const images = [
   "/images/application-bathroom.webp",
   "/images/application-kitchen.webp",
@@ -162,5 +160,5 @@ export function BuyersPage({ locale, contentBlock }: { locale: Locale; contentBl
 }
 
 export function ContactPage({ locale, contentBlock, members }: { locale: Locale; contentBlock?: PublicContentBlock | null; members: PublicTeamMember[] }) {
-  return <main className="pt-24"><section className="relative isolate min-h-[18rem] overflow-hidden bg-[#203128] px-6 py-20 text-[#f7f5ef] sm:px-10 md:min-h-[20rem] md:py-24"><div className="absolute inset-0 -z-10 opacity-20"><img alt="" aria-hidden="true" className="h-full w-full object-cover grayscale" src="/images/collections/norr-travertine/primary.webp" /></div><div className="absolute inset-0 -z-10 bg-[#203128]/75" /><div className="container"><p className="eyebrow text-[#dbe4d5]/70">{locale === "sv" ? "Kontakt" : "Contact"}</p><h1 className="display mt-5 max-w-3xl text-6xl leading-[.9] sm:text-7xl">{locale === "sv" ? "Kontakta TileCo" : "Contact TileCo"}</h1><p className="mt-6 text-sm uppercase tracking-[.12em] text-[#dbe4d5]/70">{locale === "sv" ? "Hem → Kontakt" : "Home → Contact"}</p></div></section><ContactDetails locale={locale}/><ContactTeamSection locale={locale} members={members}/><ContactSection locale={locale} contentBlock={contentBlock} /></main>;
+  return <main className="pt-24"><section className="relative isolate min-h-[18rem] overflow-hidden bg-[#203128] px-6 py-20 text-[#f7f5ef] sm:px-10 md:min-h-[20rem] md:py-24"><div className="absolute inset-0 -z-10 opacity-20"><img alt="" aria-hidden="true" className="h-full w-full object-cover grayscale" src="/images/collections/norr-travertine/primary.webp" /></div><div className="absolute inset-0 -z-10 bg-[#203128]/75" /><div className="container"><p className="eyebrow text-[#dbe4d5]/70">{locale === "sv" ? "Kontakt" : "Contact"}</p><h1 className="display mt-5 max-w-3xl text-6xl leading-[.9] sm:text-7xl">{locale === "sv" ? "Kontakta oss" : "Contact us"}</h1><p className="mt-6 text-sm uppercase tracking-[.12em] text-[#dbe4d5]/70">{locale === "sv" ? "Hem → Kontakt" : "Home → Contact"}</p></div></section><ContactTeamSection locale={locale} members={members}/><ContactSection locale={locale} contentBlock={contentBlock} /></main>;
 }
