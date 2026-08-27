@@ -5,11 +5,12 @@ import { useMemo, useState } from "react";
 import type { TileProduct } from "../data/tile-products";
 import { findCompatibleVariant, getProductFamilies, type ProductFamily, variantColor, variantSize, variantType } from "../lib/products/families";
 import { SurfaceImage } from "./surface-image";
+import { trackEvent } from "../lib/analytics";
 
 type Locale = "en" | "sv";
 const copy = {
-  en: { title: "Surfaces selected for professional projects.", text: "Explore TileCo surface families by format, finish and application. Choose a direction, then refine the material conversation with our team.", edit: "Sweden Edit", all: "All surfaces", search: "Search surfaces", families: "families", surfaces: "surface options", colours: "Available colours", sizes: "Available formats", types: "Available types", view: "Choose options", quote: "Request a quote" },
-  sv: { title: "Ytor utvalda för professionella projekt.", text: "Utforska TileCos ytfamiljer efter format, yta och användning. Välj en riktning och förfina sedan materialsamtalet med vårt team.", edit: "Sverigeurval", all: "Alla ytor", search: "Sök ytor", families: "familjer", surfaces: "ytalternativ", colours: "Tillgängliga kulörer", sizes: "Tillgängliga format", types: "Tillgängliga typer", view: "Välj alternativ", quote: "Begär offert" },
+  en: { title: "Surfaces selected for professional projects.", text: "Explore TileCo surface families by format, finish and application. Choose a direction, then refine the material conversation with our team.", edit: "Sweden Edit", all: "All surfaces", search: "Search surfaces", families: "families", surfaces: "surface options", colours: "Available colours", sizes: "Available formats", types: "Available types", view: "Choose options", quote: "Request pricing" },
+  sv: { title: "Ytor utvalda för professionella projekt.", text: "Utforska TileCos ytfamiljer efter format, yta och användning. Välj en riktning och förfina sedan materialsamtalet med vårt team.", edit: "Sverigeurval", all: "Alla ytor", search: "Sök ytor", families: "familjer", surfaces: "ytalternativ", colours: "Tillgängliga kulörer", sizes: "Tillgängliga format", types: "Tillgängliga typer", view: "Välj alternativ", quote: "Begär pris" },
 } as const;
 const href = (locale: Locale, slug: string) => `${locale === "sv" ? "/sv" : ""}/products/${slug}`;
 
