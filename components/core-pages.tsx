@@ -4,6 +4,8 @@ import { type Locale } from "../data/products";
 import { SurfaceImage } from "./surface-image";
 import { ContactSection } from "./contact-section";
 import { ContactDetails } from "./contact-details";
+import { ContactTeamSection } from "./contact-team-section";
+import type { PublicTeamMember } from "../lib/cms/public";
 import type { PublicContentBlock } from "../lib/cms/content";
 import { siteConfig } from "../config/site";
 
@@ -159,6 +161,6 @@ export function BuyersPage({ locale, contentBlock }: { locale: Locale; contentBl
   </Shell>;
 }
 
-export function ContactPage({ locale, contentBlock }: { locale: Locale; contentBlock?: PublicContentBlock | null }) {
-  return <main className="pt-24"><ContactDetails locale={locale}/><ContactSection locale={locale} contentBlock={contentBlock} /></main>;
+export function ContactPage({ locale, contentBlock, members }: { locale: Locale; contentBlock?: PublicContentBlock | null; members: PublicTeamMember[] }) {
+  return <main className="pt-24"><ContactDetails locale={locale}/><ContactTeamSection locale={locale} members={members}/><ContactSection locale={locale} contentBlock={contentBlock} /></main>;
 }
