@@ -10,8 +10,8 @@ import { SurfaceImage } from "./surface-image";
 
 type Locale = "en" | "sv";
 const copy = {
-  en: { home: "Home", collections: "Collections", surfaces: "Surfaces", applications: "Applications", professionals: "For professionals", technical: "Technical", about: "About", contact: "Contact", quote: "Request a quote", sample: "Request a sample", open: "Open navigation", close: "Close navigation", architects: "Architects & Designers", contractors: "Contractors", distributors: "Distributors", collectionMenu: "Collection directions" },
-  sv: { home: "Hem", collections: "Kollektioner", surfaces: "Ytor", applications: "Användningsområden", professionals: "För yrkesverksamma", technical: "Tekniskt", about: "Om oss", contact: "Kontakt", quote: "Begär offert", sample: "Begär prov", open: "Öppna navigation", close: "Stäng navigation", architects: "Arkitekter & Designers", contractors: "Entreprenörer", distributors: "Distributörer", collectionMenu: "Kollektioner" },
+  en: { home: "Home", collections: "Collections", surfaces: "Surfaces", applications: "Applications", professionals: "For professionals", technical: "Technical", about: "About", contact: "Contact", quote: "Request pricing", sample: "Request a sample", open: "Open navigation", close: "Close navigation", architects: "Architects & Designers", contractors: "Contractors", distributors: "Distributors", collectionMenu: "Collection directions" },
+  sv: { home: "Hem", collections: "Kollektioner", surfaces: "Ytor", applications: "Användningsområden", professionals: "För yrkesverksamma", technical: "Tekniskt", about: "Om oss", contact: "Kontakt", quote: "Begär pris", sample: "Begär prov", open: "Öppna navigation", close: "Stäng navigation", architects: "Arkitekter & Designers", contractors: "Entreprenörer", distributors: "Distributörer", collectionMenu: "Kollektioner" },
 } as const;
 const ease = [0.22, 1, 0.36, 1] as const;
 

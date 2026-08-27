@@ -21,7 +21,7 @@ const images = [
 
 const ui = {
   en: {
-    quote: "Request a quote",
+    quote: "Request pricing",
     apps: "Applications",
     about: "About TileCo",
     buyers: "For buyers",
@@ -32,7 +32,7 @@ const ui = {
     contactTitle: "Start a professional conversation.",
   },
   sv: {
-    quote: "Begär offert",
+    quote: "Begär pris",
     apps: "Användningsområden",
     about: "Om TileCo",
     buyers: "För inköpare",

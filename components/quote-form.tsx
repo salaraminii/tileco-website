@@ -20,7 +20,7 @@ function selectedProductBySlug(slug: string): SelectedProduct | undefined {
 
 const content = {
   en: {
-    label: "Request a quote", title: "Tell us what you’re sourcing.", intro: "Share your product requirements, quantities and destination. We’ll use the information to prepare a focused commercial proposal.",
+    label: "Request pricing", title: "Tell us what you’re sourcing.", intro: "Share your product requirements, quantities and destination. We’ll use the information to prepare a focused commercial proposal.",
     company: "Company", requirements: "Product requirements", logistics: "Quantity & logistics", additional: "Additional requirements",
     companyName: "Company name", contact: "Contact person", email: "Business email", phone: "Phone", country: "Country", companyType: "Company type",
     interest: "Product / collection interest", productType: "Product type", application: "Application", size: "Preferred size", finish: "Preferred finish", colour: "Color / surface preference",
@@ -32,7 +32,7 @@ const content = {
     types: ["Wholesaler", "Distributor", "Tile retailer", "Architect / Designer", "Contractor", "Developer", "Hospitality / Procurement", "Other"], porcelain: "Porcelain", ceramic: "Ceramic", notSure: "Not sure", applications: ["Floor", "Wall", "Indoor", "Outdoor", "Bathroom", "Kitchen", "Commercial", "Hospitality", "Other"], finishes: ["Matt", "Polished", "Satin", "Structured", "Not sure"], yes: "Yes", no: "No", units: ["m²", "Pallets", "Containers", "Not sure"],
   },
   sv: {
-    label: "Begär offert", title: "Berätta vad ni söker.", intro: "Dela era produktkrav, kvantiteter och destination. Vi använder informationen för att ta fram ett fokuserat kommersiellt förslag.",
+    label: "Begär pris", title: "Berätta vad ni söker.", intro: "Dela era produktkrav, kvantiteter och destination. Vi använder informationen för att ta fram ett fokuserat kommersiellt förslag.",
     company: "Företag", requirements: "Produktkrav", logistics: "Kvantitet & logistik", additional: "Ytterligare krav",
     companyName: "Företagsnamn", contact: "Kontaktperson", email: "E-post", phone: "Telefon", country: "Land", companyType: "Företagstyp",
     interest: "Produkt- / kollektionsintresse", productType: "Produkttyp", application: "Användningsområde", size: "Önskat format", finish: "Önskad ytbehandling", colour: "Färg- / ytpreferens",

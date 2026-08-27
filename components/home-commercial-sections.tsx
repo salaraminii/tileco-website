@@ -33,7 +33,7 @@ const copy = {
     ctaTitle: "Planning a project or wholesale order?",
     ctaText:
       "Tell us what you are sourcing and we’ll help identify suitable surfaces, formats and commercial options.",
-    quote: "Request a quote",
+    quote: "Request pricing",
     sample: "Request a sample",
   },
   sv: {
@@ -64,7 +64,7 @@ const copy = {
     ctaTitle: "Planerar ni ett projekt eller en grossistorder?",
     ctaText:
       "Berätta vad ni söker så hjälper vi er att identifiera lämpliga ytor, format och kommersiella alternativ.",
-    quote: "Begär offert",
+    quote: "Begär pris",
     sample: "Begär prov",
   },
 } as const;

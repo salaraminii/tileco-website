@@ -33,7 +33,7 @@ const copy = {
     matt: "Matt", polished: "Polished", textured: "Textured", stone: "Stone effect", concrete: "Concrete effect", marble: "Marble effect", large: "Large format",
     results: "collections", select: "View collection", close: "Close collection details", details: "Collection details", applicationImage: "Application image", materialImage: "Material detail image",
     materialLabel: "Material", applications: "Applications", finishLabel: "Finish", formats: "Available formats", thickness: "Thickness", rectified: "Rectified edges", suitability: "Suitability",
-    yes: "Yes", no: "No", documentation: "Technical documentation", documentationText: "Available on request. Final project documentation is confirmed during specification.", samples: "Samples", samplesText: "Sample availability is confirmed with the inquiry.", quote: "Request a quote", inquiry: "Product inquiry",
+    yes: "Yes", no: "No", documentation: "Technical documentation", documentationText: "Available on request. Final project documentation is confirmed during specification.", samples: "Samples", samplesText: "Sample availability is confirmed with the inquiry.", quote: "Request pricing", inquiry: "Product inquiry",
   },
   sv: {
     eyebrow: "04 — Kollektioner",
@@ -44,7 +44,7 @@ const copy = {
     matt: "Matt", polished: "Polerad", textured: "Texturerad", stone: "Steneffekt", concrete: "Betongeffekt", marble: "Marmoreffekt", large: "Storformat",
     results: "kollektioner", select: "Visa kollektion", close: "Stäng kollektionsdetaljer", details: "Kollektionsdetaljer", applicationImage: "Användningsbild", materialImage: "Materialdetalj",
     materialLabel: "Material", applications: "Användningsområden", finishLabel: "Yta", formats: "Tillgängliga format", thickness: "Tjocklek", rectified: "Rektifierade kanter", suitability: "Lämplighet",
-    yes: "Ja", no: "Nej", documentation: "Teknisk dokumentation", documentationText: "Tillgänglig på begäran. Slutlig projektdokumentation bekräftas vid specificering.", samples: "Prover", samplesText: "Provets tillgänglighet bekräftas i samband med förfrågan.", quote: "Begär offert", inquiry: "Produktförfrågan",
+    yes: "Ja", no: "Nej", documentation: "Teknisk dokumentation", documentationText: "Tillgänglig på begäran. Slutlig projektdokumentation bekräftas vid specificering.", samples: "Prover", samplesText: "Provets tillgänglighet bekräftas i samband med förfrågan.", quote: "Begär pris", inquiry: "Produktförfrågan",
   },
 } as const;
 

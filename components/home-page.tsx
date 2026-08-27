@@ -25,7 +25,7 @@ const copy = {
     audiences: ["Who we work with", "Built around the people who specify, deliver and distribute.", ["Architects & Designers", "Specification support, samples and materials for a clear design decision."], ["Contractors", "Project quantities, delivery planning and technical coordination."], ["Distributors", "A considered supply relationship for wholesale and recurring orders."]],
     inspiration: ["Project inspiration", "Surfaces in architectural context.", "The following scenes are application inspiration, not claimed TileCo case studies."],
     sample: ["Specify with confidence.", "Request a material sample for your project before moving into procurement.", "Request a project sample"],
-    rfq: ["Talk to our team", "Tell us what you are sourcing. We will help structure the next material, documentation and supply conversation.", "Request a quote"],
+    rfq: ["Talk to our team", "Tell us what you are sourcing. We will help structure the next material, documentation and supply conversation.", "Request pricing"],
   },
   sv: {
     trustLabel: "Projektstöd",
@@ -38,7 +38,7 @@ const copy = {
     audiences: ["Vem vi arbetar med", "Byggt kring dem som specificerar, levererar och distribuerar.", ["Arkitekter & Designers", "Specifikationsstöd, prover och material för ett tydligt designbeslut."], ["Entreprenörer", "Projektkvantiteter, leveransplanering och teknisk samordning."], ["Distributörer", "Ett genomtänkt leveranssamarbete för grossistledet och återkommande order."]],
     inspiration: ["Projektinspiration", "Ytor i arkitektoniskt sammanhang.", "Scenerna nedan är applikationsinspiration, inte påstådda TileCo-projekt."],
     sample: ["Specificera med trygghet.", "Begär ett materialprov för ert projekt innan ni går vidare till inköp.", "Begär projektprov"],
-    rfq: ["Prata med vårt team", "Berätta vad ni söker. Vi hjälper er att strukturera nästa samtal om material, dokumentation och leverans.", "Begär offert"],
+    rfq: ["Prata med vårt team", "Berätta vad ni söker. Vi hjälper er att strukturera nästa samtal om material, dokumentation och leverans.", "Begär pris"],
   },
 } as const;
 
