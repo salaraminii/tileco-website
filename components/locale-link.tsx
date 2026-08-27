@@ -33,7 +33,12 @@ export function LocaleLink({ locale, ...props }: LocaleLinkProps) {
     };
   }, [pathname]);
 
-  const query = searchParams.toString();
+  // The middleware uses this marker only for its internal English rewrite.
+  // Never expose it in a public locale-switch URL, while preserving real
+  // query parameters from the current page.
+  const publicSearchParams = new URLSearchParams(searchParams.toString());
+  publicSearchParams.delete("__tileco_locale");
+  const query = publicSearchParams.toString();
   const urlSuffix = `${query ? `?${query}` : ""}${hash}`;
 
   const currentLocale = pathname.startsWith("/sv") ? "sv" : "en";
