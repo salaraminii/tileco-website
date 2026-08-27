@@ -18,12 +18,13 @@ const copy = {
 const href = (locale: Locale, slug: string) => `${locale === "sv" ? "/sv" : ""}/products/${slug}`;
 
 const finishLabels = { en: { all: "All", matt: "Matt", polished: "Polished", glossy: "Glossy", label: "Finish" }, sv: { all: "Alla", matt: "Matt", polished: "Polerad", glossy: "Glansig", label: "Ytbehandling" } } as const;
+const normalizedFinish = (value: string) => value.trim().toLowerCase();
 
 export function ProductOverview({ locale, products, filters = {} }: { locale: Locale; products: TileProduct[]; filters?: { type?: string; application?: string; size?: string; category?: string; finish?: string; look?: string } }) {
   const [finishGroup, setFinishGroup] = useState<FinishGroup>("all");
   const labels = finishLabels[locale] as Record<FinishGroup, string> & { label: string };
   const groups: FinishGroup[] = ["matt", "polished"];
-  const filtered = finishGroup === "all" ? products : products.filter((product) => finishGroups[finishGroup].includes(product.finish));
+  const filtered = finishGroup === "all" ? products : products.filter((product) => finishGroups[finishGroup].some((finish) => normalizedFinish(finish) === normalizedFinish(product.finish)));
   return <div className="container pt-0"><div className="min-w-0"><LegacyProductOverview filters={filters} locale={locale} products={filtered} finishGroup={finishGroup} setFinishGroup={setFinishGroup} finishGroups={groups} finishLabels={labels}/></div></div>;
 }
 
@@ -33,7 +34,7 @@ function LegacyProductOverview({ locale, products, filters = {}, finishGroup, se
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<ActiveFilters>({ size: [], colour: [], application: [], surface: [], environment: [] });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const source = mode === "edit" ? products.filter((product) => product.swedenEdit) : products;
+  const source = mode === "edit" && finishGroup !== "polished" ? products.filter((product) => product.swedenEdit) : products;
   const surfaceLabels: Record<string, string> = locale === "sv" ? { marble: "Marmor", "grey-neutral": "Mineral", "warm-neutral": "Varm neutral", architectural: "Arkitektonisk" } : { marble: "Marble", "grey-neutral": "Mineral", "warm-neutral": "Warm neutral", architectural: "Architectural" };
   const filterOptions = useMemo(() => ({ size: [...new Set(products.map((p) => p.marketingSize).filter((v) => v !== "Not confirmed"))], colour: [...new Set(products.flatMap((p) => p.colors.length ? p.colors : p.variant ? [p.variant] : []))], application: [...new Set(products.flatMap((p) => p.applications))], surface: [...new Set(products.flatMap((p) => p.merchandisingTags).filter((v) => ["marble", "grey-neutral", "warm-neutral", "architectural"].includes(v)).map((v) => surfaceLabels[v] ?? v))], environment: locale === "sv" ? ["Inomhus", "Utomhus"] : ["Indoor", "Outdoor"] }), [products, surfaceLabels, locale]);
   const toggleFilter = (key: FilterKey, value: string) => setActive((current) => ({ ...current, [key]: current[key].includes(value) ? current[key].filter((item) => item !== value) : [...current[key], value] }));
