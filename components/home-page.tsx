@@ -7,7 +7,6 @@ import { getProductFamilies } from "../lib/products/families";
 import { localePath } from "../lib/locale-routes";
 import type { PublicTeamMember } from "../lib/cms/public";
 import { ContactSection } from "./contact-section";
-import { ContactTeamSection } from "./contact-team-section";
 import { HomeHero } from "./home-hero";
 import { SurfaceImage } from "./surface-image";
 
@@ -46,22 +45,20 @@ export function HomePage({ locale, members, products }: { locale: Locale; member
   const t = copy[locale], families = getProductFamilies(products.filter((product) => product.featured)).slice(0, 8);
   return <>
     <HomeHero locale={locale}/>
-    <TrustPillars items={t.trust} label={t.trustLabel}/>
+    <ProjectSupportAndTechnical technical={t.technical} trust={t.trust} trustLabel={t.trustLabel}/>
     <FeaturedCollections locale={locale} products={products} title={t.collections[0]} subtitle={t.collections[1]} cta={t.collections[2]}/>
     <ScandinavianStory locale={locale} copy={t.scandi}/>
     <FeaturedSurfaces locale={locale} families={families} copy={t.surfaces}/>
     <SupplyTimeline copy={t.process}/>
-    <TechnicalConfidence copy={t.technical}/>
     <AudienceSection locale={locale} copy={t.audiences}/>
     <Inspiration copy={t.inspiration}/>
     <SampleCta locale={locale} copy={t.sample}/>
     <RfqCta locale={locale} copy={t.rfq}/>
     <ContactSection id="contact" locale={locale}/>
-    <ContactTeamSection locale={locale} members={members}/>
   </>;
 }
 
-function TrustPillars({ items, label }: { items: readonly (readonly [string, string, string])[]; label: string }) { return <section className="bg-[#fbfaf6] py-20 text-[#303a31] md:py-28" data-header-tone="light"><div className="container"><div className="grid gap-8 md:grid-cols-[.62fr_1.38fr]"><p className="eyebrow pt-2 text-[var(--label)]">{label}</p><div className="grid border-t border-[#202420]/16 sm:grid-cols-2">{items.map(([number, title, body]) => <article className="border-b border-[#202420]/16 py-7 sm:px-5 sm:first:pl-0" key={title}><p className="eyebrow text-[var(--label)]">{number}</p><h2 className="display mt-4 text-3xl leading-none">{title}</h2><p className="mt-4 max-w-sm text-sm leading-6 text-[#585b55]">{body}</p></article>)}</div></div></div></section>; }
+function ProjectSupportAndTechnical({ technical: [technicalLabel, technicalTitle, technicalBody], trust, trustLabel }: { technical: readonly [string, string, string]; trust: readonly (readonly [string, string, string])[]; trustLabel: string }) { return <section className="bg-[#fbfaf6] py-20 text-[#303a31] md:py-28" data-header-tone="light"><div className="container grid gap-14 lg:grid-cols-2 lg:gap-16"><div><p className="eyebrow pt-2 text-[var(--label)]">{technicalLabel}</p><h2 className="display mt-5 max-w-2xl text-5xl leading-[.94] sm:text-6xl">{technicalTitle}</h2><p className="mt-7 max-w-xl text-lg leading-8 text-[#585b55]">{technicalBody}</p></div><div><p className="eyebrow pt-2 text-[var(--label)]">{trustLabel}</p><div className="mt-5 grid border-t border-[#202420]/16 sm:grid-cols-2">{trust.map(([number, title, body]) => <article className="border-b border-[#202420]/16 py-7 sm:px-5 sm:first:pl-0" key={title}><p className="eyebrow text-[var(--label)]">{number}</p><h3 className="display mt-4 text-3xl leading-none">{title}</h3><p className="mt-4 max-w-sm text-sm leading-6 text-[#585b55]">{body}</p></article>)}</div></div></div></section>; }
 
 function FeaturedCollections({ cta, locale, products, subtitle, title }: { cta: string; locale: Locale; products: TileProduct[]; subtitle: string; title: string }) {
   return <section className="surface-light py-20 md:py-28" id="collections"><div className="container"><SectionLead label={title} title={subtitle}/><div className="mt-12 grid gap-7 md:grid-cols-2">{architecturalCollections.map((collection) => { const items = productsForArchitecturalCollection(collection, products), content = collection.copy[locale]; return <Link className="group relative flex min-h-[25rem] overflow-hidden bg-[#29382e] p-7 text-[#f7f5ef] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#314438] sm:p-9" href={localePath(locale, `/collections/${collection.slug}`)} key={collection.slug}><SurfaceImage alt={content.imageAlt} className="object-cover opacity-88 transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transition-none" sizes="(max-width: 767px) calc(100vw - 2.5rem), 50vw" src={collection.image}/><div className="absolute inset-0 bg-gradient-to-t from-[#172119]/90 via-[#172119]/38 to-[#172119]/8"/><div className="relative z-10 mt-auto"><p className="eyebrow text-[#f2eee4]/78">{items.length} {locale === "en" ? "surfaces" : "ytor"}</p><h3 className="display mt-4 text-4xl leading-[.92] sm:text-5xl">{content.name}</h3><p className="mt-4 max-w-md text-sm leading-6 text-[#f7f5ef]/90">{content.short}</p><span className="mt-6 inline-flex min-h-11 items-center border-b border-[#f7f5ef]/70 pb-1 text-[.68rem] font-bold uppercase tracking-[.12em] text-[#f7f5ef] underline-offset-6">{cta} ↗</span></div></Link>; })}</div></div></section>;
@@ -73,7 +70,6 @@ function FeaturedSurfaces({ copy: [label, title, cta, colours, formats], familie
 
 function SupplyTimeline({ copy: [label, title, ...steps] }: { copy: readonly string[] }) { return <section className="surface-dark py-20 text-[#f7f5ef] md:py-28" data-header-tone="dark"><div className="container"><SectionLead inverse label={label} title={title}/><ol className="mt-12 grid border-t border-white/20 md:grid-cols-2 xl:grid-cols-4">{steps.map((step, index) => <li className="border-b border-white/20 px-0 py-7 md:pr-8 xl:py-9" key={step}><p className="eyebrow text-white/52">{String(index + 1).padStart(2, "0")}</p><h3 className="display mt-5 text-3xl leading-none">{step}</h3></li>)}</ol></div></section>; }
 
-function TechnicalConfidence({ copy: [label, title, body] }: { copy: readonly [string, string, string] }) { return <section className="surface-light py-20 md:py-28" id="technical"><div className="container grid gap-10 md:grid-cols-[.62fr_1.38fr]"><p className="eyebrow pt-2 text-[var(--label)]">{label}</p><div><h2 className="display max-w-4xl text-5xl leading-[.92] sm:text-6xl">{title}</h2><p className="mt-8 max-w-2xl text-lg leading-8 text-[#585b55]">{body}</p></div></div></section>; }
 
 function AudienceSection({ copy: [label, title, ...audiences], locale }: { copy: readonly [string, string, readonly [string, string], readonly [string, string], readonly [string, string]]; locale: Locale }) { const slugs = ["architects-designers", "contractors", "distributors"] as const; return <section className="gradient-mineral py-20 md:py-28" id="professionals"><div className="container"><SectionLead label={label} title={title}/><div className="mt-12 grid gap-7 lg:grid-cols-3">{audiences.map(([name, body], index) => <Link className="group border-t border-[#202420]/18 pt-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5" href={localePath(locale, `/professionals/${slugs[index]}`)} key={name}><h3 className="display text-4xl leading-[.94]">{name}</h3><p className="mt-6 text-base leading-7 text-[#585b55]">{body}</p><span className="mt-7 inline-flex min-h-11 items-center text-[.68rem] font-bold uppercase tracking-[.12em] underline underline-offset-6">{locale === "en" ? "How we support" : "Så stöttar vi"} ↗</span></Link>)}</div></div></section>; }
 
