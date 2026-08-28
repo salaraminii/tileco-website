@@ -81,9 +81,9 @@ main.pt-24 article.group > a:last-child { min-height:2.75rem; padding-block:.65r
   main.about-shell > section:nth-child(2),
   main.about-shell > section:nth-child(1) > .container { display:contents; }
   main.about-shell > section:nth-child(1) > .container > p { grid-column:2; grid-row:1; align-self:end; }
-  main.about-shell > section:nth-child(1) > .container > h1 { grid-column:2; grid-row:2; align-self:start; max-width:22ch; }
-  main.about-shell > section:nth-child(2) > div { grid-column:1; grid-row:1 / span 3; align-self:center; width:100%; height:clamp(420px,34vw,600px); aspect-ratio:auto; margin:3rem 0; }
-  main.about-shell > section:nth-child(2) > p { grid-column:2; grid-row:3; align-self:start; }
+  main.about-shell > section:nth-child(1) > .container > h1 { grid-column:2; grid-row:2; align-self:start; max-width:22ch; margin-top:.75rem; }
+  main.about-shell > section:nth-child(2) > div { grid-column:1; grid-row:1 / span 2; align-self:center; width:100%; height:clamp(420px,32vw,560px); aspect-ratio:auto; margin:2.5rem 0; }
+  main.about-shell > section:nth-child(2) > p { grid-column:2; grid-row:3; align-self:start; padding-top:1.5rem; }
   main.about-shell > section:nth-child(1) > .container,
   main.about-shell > section:nth-child(2) { row-gap:.75rem; }
   main.about-shell > section:nth-child(n + 3) { grid-column:1 / -1; }
