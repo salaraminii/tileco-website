@@ -86,6 +86,12 @@ main.pt-24 > section[class*="linear-gradient"] { padding-top:4rem; }
 /* The contact introduction now lives in the dedicated green header. */
 main.pt-24 > section[class*="linear-gradient"] > div > div:first-child { display:none; }
 main.pt-24 > section[class*="linear-gradient"] > div > div:nth-child(2) { margin-top:1.5rem; }
+main.pt-24 > section[class*="linear-gradient"] {
+  background-image:linear-gradient(rgba(246,242,233,.9),rgba(246,242,233,.9)),url('/images/contact/porcelain-cream-texture.webp');
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
 
 /* Product cards: keep the material image dominant while aligning compact
    metadata and pricing actions across each catalogue row. */
