@@ -77,6 +77,13 @@ main.pt-24 form textarea:focus-visible { border-color:#314438; box-shadow:0 2px 
 main.pt-24 form input::placeholder,
 main.pt-24 form textarea::placeholder { color:#656b63; opacity:.82; }
 
+/* Contact team eyebrow: clearer purpose without changing the approved card layout. */
+main.pt-24 > section[class*="linear-gradient"] > div > div:first-child > p { font-size:0; }
+main.pt-24 > section[class*="linear-gradient"] > div > div:first-child > p::before { content:"CONTACT TEAM"; font-size:.68rem; }
+:lang(sv) main.pt-24 > section[class*="linear-gradient"] > div > div:first-child > p::before { content:"KONTAKTTEAM"; }
+main.pt-24 > section[class*="linear-gradient"] { padding-top:4rem; }
+@media (min-width:768px) { main.pt-24 > section[class*="linear-gradient"] { padding-top:5rem; } }
+
 /* Product cards: keep the material image dominant while aligning compact
    metadata and pricing actions across each catalogue row. */
 main.pt-24 article.group { display:flex; min-width:0; flex-direction:column; }
