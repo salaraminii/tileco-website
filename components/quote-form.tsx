@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { type Locale } from "../data/products";
 import { tileProductBySlug } from "../data/tile-products";
@@ -15,7 +15,8 @@ type SelectedProduct = { sku: string; name: string; collection: string; variant:
 function selectedProductBySlug(slug: string): SelectedProduct | undefined {
   const product = tileProductBySlug(slug);
   if (!product) return undefined;
-  return { sku: product.slug, name: `${product.collection}${product.variant ? ` ${product.variant}` : ""}`, collection: product.collection, variant: product.variant ?? "", image: product.images.primary, category: product.category, sizes: product.marketingSize === "Not confirmed" ? [] : [product.marketingSize], finish: product.finish === "Not confirmed" ? null : product.finish };
+  const finish = product.finish === "Not confirmed" ? null : product.finish;
+  return { sku: product.slug, name: `${product.collection}${product.variant ? ` ${product.variant}` : ""}`, collection: product.collection, variant: product.variant ?? "", image: product.images.primary, category: `${product.category}${finish ? ` · ${finish}` : ""}`, sizes: product.marketingSize === "Not confirmed" ? [] : [product.marketingSize], finish };
 }
 
 const content = {
@@ -55,6 +56,12 @@ const selectClass = `${inputClass} appearance-none`;
 export function QuoteForm({ initialInquiry = "quote", locale }: { initialInquiry?: "quote" | "sample"; locale: Locale }) {
   const t = content[locale];
   const searchParams = useSearchParams();
+  useEffect(() => {
+    const placeholder = document.querySelector<HTMLOptionElement>('select[name="companyType"] option[value=""]');
+    if (placeholder) placeholder.textContent = locale === "sv" ? "Välj företagstyp" : "Select company type";
+    const unitPlaceholder = document.querySelector<HTMLOptionElement>('select[name="unit"] option[value=""]');
+    if (unitPlaceholder) unitPlaceholder.textContent = locale === "sv" ? "Välj enhet" : "Select unit";
+  }, [locale]);
   const isSampleInquiry = initialInquiry === "sample" || searchParams.get("inquiry") === "sample";
   const initialProduct = useMemo(() => selectedProductBySlug(searchParams.get("product") || ""), [searchParams]);
   const [selectedProduct, setSelectedProduct] = useState(initialProduct);

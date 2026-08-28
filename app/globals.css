@@ -66,6 +66,17 @@ header nav[aria-label="Primary navigation"] { gap:1rem; }
   main.pt-24 > section.surface-light[class~="py-20"] { padding-top:2.5rem; padding-bottom:2.5rem; }
 }
 
+/* RFQ form polish: keep the form dominant while giving guidance and fields
+   enough breathing room for scanning and keyboard focus. */
+@media (min-width:1280px) {
+  main.pt-24 > section.container > div[class*="gap-14"] { grid-template-columns:minmax(0,1fr) 24rem; }
+}
+main.pt-24 form input:focus-visible,
+main.pt-24 form select:focus-visible,
+main.pt-24 form textarea:focus-visible { border-color:#314438; box-shadow:0 2px 0 rgba(49,68,56,.28); }
+main.pt-24 form input::placeholder,
+main.pt-24 form textarea::placeholder { color:#656b63; opacity:.82; }
+
 /* Product cards: keep the material image dominant while aligning compact
    metadata and pricing actions across each catalogue row. */
 main.pt-24 article.group { display:flex; min-width:0; flex-direction:column; }
