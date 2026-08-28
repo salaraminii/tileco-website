@@ -83,6 +83,9 @@ main.pt-24 > section[class*="linear-gradient"] > div > div:first-child > p::befo
 :lang(sv) main.pt-24 > section[class*="linear-gradient"] > div > div:first-child > p::before { content:"KONTAKTTEAM"; }
 main.pt-24 > section[class*="linear-gradient"] { padding-top:4rem; }
 @media (min-width:768px) { main.pt-24 > section[class*="linear-gradient"] { padding-top:5rem; } }
+/* The contact introduction now lives in the dedicated green header. */
+main.pt-24 > section[class*="linear-gradient"] > div > div:first-child { display:none; }
+main.pt-24 > section[class*="linear-gradient"] > div > div:nth-child(2) { margin-top:1.5rem; }
 
 /* Product cards: keep the material image dominant while aligning compact
    metadata and pricing actions across each catalogue row. */
