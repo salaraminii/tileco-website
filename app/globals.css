@@ -77,15 +77,8 @@ main.pt-24 form textarea:focus-visible { border-color:#314438; box-shadow:0 2px 
 main.pt-24 form input::placeholder,
 main.pt-24 form textarea::placeholder { color:#656b63; opacity:.82; }
 
-/* Contact team eyebrow: clearer purpose without changing the approved card layout. */
-main.pt-24 > section[class*="linear-gradient"] > div > div:first-child > p { font-size:0; }
-main.pt-24 > section[class*="linear-gradient"] > div > div:first-child > p::before { content:"CONTACT TEAM"; font-size:.68rem; }
-:lang(sv) main.pt-24 > section[class*="linear-gradient"] > div > div:first-child > p::before { content:"KONTAKTTEAM"; }
 main.pt-24 > section[class*="linear-gradient"] { padding-top:4rem; }
 @media (min-width:768px) { main.pt-24 > section[class*="linear-gradient"] { padding-top:5rem; } }
-/* The contact introduction now lives in the dedicated green header. */
-main.pt-24 > section[class*="linear-gradient"] > div > div:first-child { display:none; }
-main.pt-24 > section[class*="linear-gradient"] > div > div:nth-child(2) { margin-top:1.5rem; }
 main.pt-24 > section[class*="linear-gradient"] {
   background-image:linear-gradient(rgba(246,242,233,.9),rgba(246,242,233,.9)),url('/images/contact/porcelain-cream-texture.webp');
   background-size:cover;
