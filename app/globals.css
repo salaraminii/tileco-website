@@ -73,6 +73,11 @@ main.pt-24 article.group > a:last-child { margin-top:auto; }
 main.pt-24 article.group > a:first-child h2 { min-height:1.45em; }
 main.pt-24 article.group > a:first-child > div { background:#f4f2eb; }
 main.pt-24 article.group > a:last-child { min-height:2.75rem; padding-block:.65rem; }
+
+/* Applications discovery: keep the fifth card intentionally composed on desktop. */
+@media (min-width:768px) {
+  main.pt-24 > section.container.py-14 > div.grid > a:nth-child(5) { grid-column:1 / -1; width:calc(50% - .75rem); margin-inline:auto; }
+}
 @media (min-width:768px) {
   main.pt-24 article.group > a:first-child > div { transition:transform .5s ease, border-color .25s ease; }
   main.pt-24 article.group:hover > a:first-child > div { border-color:rgba(49,68,56,.28); }
