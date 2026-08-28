@@ -81,7 +81,7 @@ function FamilyCard({ family, locale }: { family: ProductFamily; locale: Locale 
 }
 
 function imageAspect(_product: TileProduct) {
-  return "aspect-[2/3]";
+  return "aspect-[2/3] transition-transform duration-500 ease-out group-hover:scale-[1.015]";
 }
 
 function matchesDiscovery(product: TileProduct, value: string, locale: Locale) {

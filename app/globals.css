@@ -65,3 +65,15 @@ header nav[aria-label="Primary navigation"] { gap:1rem; }
 @media (max-width:767px) {
   main.pt-24 > section.surface-light[class~="py-20"] { padding-top:2.5rem; padding-bottom:2.5rem; }
 }
+
+/* Product cards: keep the material image dominant while aligning compact
+   metadata and pricing actions across each catalogue row. */
+main.pt-24 article.group { display:flex; min-width:0; flex-direction:column; }
+main.pt-24 article.group > a:last-child { margin-top:auto; }
+main.pt-24 article.group > a:first-child h2 { min-height:1.45em; }
+main.pt-24 article.group > a:first-child > div { background:#f4f2eb; }
+main.pt-24 article.group > a:last-child { min-height:2.75rem; padding-block:.65rem; }
+@media (min-width:768px) {
+  main.pt-24 article.group > a:first-child > div { transition:transform .5s ease, border-color .25s ease; }
+  main.pt-24 article.group:hover > a:first-child > div { border-color:rgba(49,68,56,.28); }
+}
