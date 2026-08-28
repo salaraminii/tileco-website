@@ -9,6 +9,14 @@ import type { ProductImageRow, ProductRow } from "../../types/admin";
 
 const PUBLIC_PRODUCTS_REVALIDATE_SECONDS = 120;
 const PUBLIC_HIDDEN_PRODUCT_SLUGS = new Set(["kanzas-cream-80-160-cm", "armita", "aysan", "anet", "sky-series"]);
+const VERIFIED_POLISHED_SLUGS = new Set([
+  "falcon-cream-80-160-cm",
+  "falcon-white-80-160-cm",
+  "falcon-black-80-160-cm",
+  "calacatta-gold-80-160-cm",
+  "kanzas-silver-80-160-cm",
+  "kanzas-grafito-80-160-cm",
+]);
 /** A future Admin save hook can invalidate this established public cache tag. */
 export const PUBLIC_PRODUCTS_CACHE_TAG = cmsCacheTags.products;
 
@@ -21,6 +29,27 @@ const placeholder = {
 
 function filterPublicProducts(products: TileProduct[]) {
   return products.filter((product) => !PUBLIC_HIDDEN_PRODUCT_SLUGS.has(product.slug));
+}
+
+function reconcileVerifiedPolishedProducts(products: TileProduct[]) {
+  const bySlug = new Map(products.map((product) => [product.slug, product]));
+  for (const verified of tileProducts.filter((product) => VERIFIED_POLISHED_SLUGS.has(product.slug))) {
+    const current = bySlug.get(verified.slug);
+    if (!current) {
+      bySlug.set(verified.slug, verified);
+      continue;
+    }
+    // CMS remains authoritative for general content; only verified polished
+    // technical fields are repaired when the live row is stale or incomplete.
+    bySlug.set(verified.slug, {
+      ...current,
+      finish: verified.finish,
+      thicknessMm: current.thicknessMm ?? verified.thicknessMm,
+      body: current.body ?? verified.body,
+      faceCount: current.faceCount ?? verified.faceCount,
+    });
+  }
+  return filterPublicProducts([...bySlug.values()]);
 }
 
 type PublicImageRow = Pick<ProductImageRow, "product_id" | "role" | "url" | "storage_path" | "sort_order" | "source_type">;
@@ -188,7 +217,7 @@ const readPublicProducts = unstable_cache(async (): Promise<TileProduct[]> => {
       console.warn("TileCo public product CMS fallback: published product data could not be normalized.");
       return filterPublicProducts(tileProducts);
     }
-    return normalized;
+    return reconcileVerifiedPolishedProducts(normalized);
   } catch {
     console.warn("TileCo public product CMS fallback: query failed.");
     return filterPublicProducts(tileProducts);
