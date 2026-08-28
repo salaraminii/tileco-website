@@ -90,8 +90,17 @@ main.pt-24 article.group > a:last-child { min-height:2.75rem; padding-block:.65r
   main.about-shell > section:nth-child(5),
   main.about-shell > section:nth-child(6),
   main.about-shell > section:nth-child(7) { padding-block:4.5rem; }
+  main.about-shell > section:nth-child(3) > .container,
   main.about-shell > section:nth-child(4) > .container,
-  main.about-shell > section:nth-child(5) > .container { grid-template-columns:minmax(0,.48fr) minmax(0,1.52fr); }
+  main.about-shell > section:nth-child(5) > .container,
+  main.about-shell > section:nth-child(6) > .container,
+  main.about-shell > section:nth-child(7) > .container { grid-template-columns:160px minmax(0,1fr); }
+  main.about-shell > section:nth-child(3) > .container > ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  main.about-shell > section:nth-child(3) > .container > ul > li:nth-child(odd) { border-right:1px solid rgba(32,36,32,.12); padding-right:1.5rem; }
+  main.about-shell > section:nth-child(3) > .container > ul > li:nth-child(even) { padding-left:1.5rem; }
+  main.about-shell > section:nth-child(5) > .container > div:last-child { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  main.about-shell > section:nth-child(5) > .container > div:last-child > div:nth-child(odd) { border-right:1px solid rgba(32,36,32,.12); padding-right:1.5rem; }
+  main.about-shell > section:nth-child(5) > .container > div:last-child > div:nth-child(even) { padding-left:1.5rem; }
 }
 
 /* Applications discovery: keep the fifth card intentionally composed on desktop. */
