@@ -74,6 +74,26 @@ main.pt-24 article.group > a:first-child h2 { min-height:1.45em; }
 main.pt-24 article.group > a:first-child > div { background:#f4f2eb; }
 main.pt-24 article.group > a:last-child { min-height:2.75rem; padding-block:.65rem; }
 
+/* About hero: merge the shell heading and image/copy row into one composition. */
+@media (min-width:1024px) {
+  main.about-shell { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); background:var(--surface-light,#f7f5ef); }
+  main.about-shell > section:nth-child(1),
+  main.about-shell > section:nth-child(2),
+  main.about-shell > section:nth-child(1) > .container { display:contents; }
+  main.about-shell > section:nth-child(1) > .container > p { grid-column:2; grid-row:1; align-self:end; }
+  main.about-shell > section:nth-child(1) > .container > h1 { grid-column:2; grid-row:2; align-self:start; }
+  main.about-shell > section:nth-child(2) > div { grid-column:1; grid-row:1 / span 3; align-self:center; margin:5rem 0; }
+  main.about-shell > section:nth-child(2) > p { grid-column:2; grid-row:3; align-self:start; }
+  main.about-shell > section:nth-child(n + 3) { grid-column:1 / -1; }
+  main.about-shell > section:nth-child(3),
+  main.about-shell > section:nth-child(4),
+  main.about-shell > section:nth-child(5),
+  main.about-shell > section:nth-child(6),
+  main.about-shell > section:nth-child(7) { padding-block:4.5rem; }
+  main.about-shell > section:nth-child(4) > .container,
+  main.about-shell > section:nth-child(5) > .container { grid-template-columns:minmax(0,.48fr) minmax(0,1.52fr); }
+}
+
 /* Applications discovery: keep the fifth card intentionally composed on desktop. */
 @media (min-width:768px) {
   main.pt-24 > section.container.py-14 > div.grid > a:nth-child(5) { grid-column:1 / -1; width:calc(50% - .75rem); margin-inline:auto; }

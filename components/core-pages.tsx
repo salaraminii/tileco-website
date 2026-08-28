@@ -49,7 +49,7 @@ const ui = {
 };
 
 function Shell({ compact = false, label, title, children }: { compact?: boolean; locale: Locale; label: string; title: string; children: ReactNode }) {
-  return <main className="pt-24"><section className={`surface-light ${compact ? "py-16 md:py-22" : "py-20 md:py-30"}`}><div className="container grid gap-8 md:grid-cols-[.62fr_1.38fr]"><p className="eyebrow pt-3 text-[#76776f]">{label}</p><h1 className="display max-w-4xl text-5xl leading-[.92] sm:text-6xl lg:text-7xl">{title}</h1></div></section>{children}</main>;
+  return <main className={`pt-24 ${compact ? "about-shell" : ""}`}><section className={`surface-light ${compact ? "py-16 md:py-22" : "py-20 md:py-30"}`}><div className="container grid gap-8 md:grid-cols-[.62fr_1.38fr]"><p className="eyebrow pt-3 text-[#76776f]">{label}</p><h1 className="display max-w-4xl text-5xl leading-[.92] sm:text-6xl lg:text-7xl">{title}</h1></div></section>{children}</main>;
 }
 
 const applicationGroups = [
