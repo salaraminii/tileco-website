@@ -17,6 +17,13 @@ const VERIFIED_POLISHED_SLUGS = new Set([
   "kanzas-silver-80-160-cm",
   "kanzas-grafito-80-160-cm",
 ]);
+const VERIFIED_MATT_SLUGS = new Set([
+  "cafu-silver",
+  "cafu-gray",
+  "kanzas-silver",
+  "marrica-silver",
+  "marrica-gray",
+]);
 /** A future Admin save hook can invalidate this established public cache tag. */
 export const PUBLIC_PRODUCTS_CACHE_TAG = cmsCacheTags.products;
 
@@ -33,14 +40,16 @@ function filterPublicProducts(products: TileProduct[]) {
 
 function reconcileVerifiedPolishedProducts(products: TileProduct[]) {
   const bySlug = new Map(products.map((product) => [product.slug, product]));
-  for (const verified of tileProducts.filter((product) => VERIFIED_POLISHED_SLUGS.has(product.slug))) {
+  const verifiedSlugs = new Set([...VERIFIED_POLISHED_SLUGS, ...VERIFIED_MATT_SLUGS]);
+  for (const verified of tileProducts.filter((product) => verifiedSlugs.has(product.slug))) {
     const current = bySlug.get(verified.slug);
     if (!current) {
       bySlug.set(verified.slug, verified);
       continue;
     }
-    // CMS remains authoritative for general content; only verified polished
-    // technical fields are repaired when the live row is stale or incomplete.
+    // CMS remains authoritative for general content; only verified finish
+    // classifications and explicitly documented technical fields are repaired
+    // when the live row is stale or incomplete.
     bySlug.set(verified.slug, {
       ...current,
       finish: verified.finish,
