@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { TileProduct } from "../data/tile-products";
 import { findCompatibleVariant, getProductFamilies, type ProductFamily, variantColor, variantSize, variantType } from "../lib/products/families";
 import { SurfaceImage } from "./surface-image";
@@ -69,11 +69,19 @@ function FamilyCard({ family, locale }: { family: ProductFamily; locale: Locale 
   const [preview, setPreview] = useState<TileProduct | null>(null);
   const [open, setOpen] = useState(false);
   const [imageProduct, setImageProduct] = useState(() => family.members.find((member) => hasUsableProductImage(member)) ?? family.representative);
-  const current = preview && hasUsableProductImage(preview) ? preview : hasUsableProductImage(selected) ? selected : imageProduct;
+  const selectedMatchesFamily = family.members.some((member) => member.slug === selected.slug);
+  const previewMatchesFamily = preview ? family.members.some((member) => member.slug === preview.slug) : false;
+  const matchingSelected = selectedMatchesFamily ? selected : family.representative;
+  const current = previewMatchesFamily && preview && hasUsableProductImage(preview) ? preview : hasUsableProductImage(matchingSelected) ? matchingSelected : imageProduct;
+  useEffect(() => {
+    setSelected((currentSelected) => family.members.some((member) => member.slug === currentSelected.slug) ? currentSelected : family.representative);
+    setPreview((currentPreview) => currentPreview && family.members.some((member) => member.slug === currentPreview.slug) ? currentPreview : null);
+    setImageProduct(family.members.find((member) => hasUsableProductImage(member)) ?? family.representative);
+  }, [family.members, family.representative]);
   const hasTypes = new Set(family.members.map(variantType)).size > 1;
   const hasColours = new Set(family.members.map(variantColor)).size > 1;
-  const selectedType = variantType(selected);
-  const selectedColour = variantColor(selected);
+  const selectedType = variantType(matchingSelected);
+  const selectedColour = variantColor(matchingSelected);
   const compatible = family.members.filter((member) => (!hasTypes || variantType(member) === selectedType) && (!hasColours || variantColor(member) === selectedColour));
   const colours = [...new Set(family.members.map(variantColor))];
   const types = [...new Set(family.members.map(variantType))];
@@ -84,8 +92,8 @@ function FamilyCard({ family, locale }: { family: ProductFamily; locale: Locale 
     if (next) choose(next);
   };
   const selectorKind = hasTypes ? "type" : hasColours ? "colour" : null;
-  const selectedImageUnavailable = !hasUsableProductImage(selected);
-  return <article className="group border-t border-[#202420]/18 pt-4"><Link className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#314438]" href={href(locale, current.slug)}><div className={`relative ${imageAspect(current)} overflow-hidden border border-[#202420]/8 bg-[#e9e7df]`}><SurfaceImage alt={`${current.collection}${current.variant ? ` ${current.variant}` : ""} TileCo surface`} className="object-contain p-1.5 transition-opacity duration-200 group-hover:opacity-95 sm:p-2" sizes="(max-width: 767px) calc(100vw - 2.5rem), (max-width: 1279px) 50vw, 33vw" src={current.images.card ?? current.images.primary}/></div><h2 className="display mt-3 text-xl leading-none">{current.collection}</h2><p className="mt-1 text-[.68rem] uppercase tracking-[.08em] text-[#585b55]">{current.marketingSize} · {current.finish}</p></Link><div className="mt-3 md:max-h-0 md:overflow-hidden md:opacity-0 md:transition-all md:group-hover:max-h-96 md:group-hover:opacity-100 md:group-focus-within:max-h-96"><button aria-expanded={open} className="min-h-11 text-[.68rem] font-bold uppercase tracking-[.12em] underline underline-offset-6 md:hidden" onClick={() => setOpen(value => !value)} type="button">{t.view}</button><div className={`${open ? "block" : "hidden"} mt-4 gap-5 md:block`}><div className="grid gap-5 border-t border-[#202420]/14 pt-4 sm:grid-cols-2">{selectorKind === "colour" && <Options label={t.colours} options={colours} selected={selectedColour} onPreview={value => setPreview(family.members.find(member => variantColor(member) === value) ?? null)} onChoose={value => chooseAttribute("color", value)}/>} {selectorKind === "type" && <Options label={t.types} options={types} selected={selectedType} onPreview={value => setPreview(family.members.find(member => variantType(member) === value) ?? null)} onChoose={value => chooseAttribute("type", value)}/>}<Options label={t.sizes} options={sizes} selected={variantSize(selected)} onPreview={value => setPreview(compatible.find(member => variantSize(member) === value) ?? null)} onChoose={value => chooseAttribute("size", value)}/></div></div></div><Link className="mt-3 block w-full border border-[#314438] bg-[#314438] px-3 py-3 text-center text-[.68rem] font-bold uppercase tracking-[.12em] text-[#f7f5ef] transition-colors hover:bg-[#26382f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#314438]" href={`${locale === "sv" ? "/sv" : ""}/request-quote?product=${encodeURIComponent(selected.slug)}`}>{t.quote} ↗</Link></article>;
+  const selectedImageUnavailable = !hasUsableProductImage(matchingSelected);
+  return <article className="group border-t border-[#202420]/18 pt-4"><Link className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5 focus-visible:outline-[#314438]" href={href(locale, current.slug)}><div className={`relative ${imageAspect(current)} overflow-hidden border border-[#202420]/8 bg-[#e9e7df]`}><SurfaceImage alt={`${current.collection}${current.variant ? ` ${current.variant}` : ""} TileCo surface`} className="object-contain p-1.5 transition-opacity duration-200 group-hover:opacity-95 sm:p-2" sizes="(max-width: 767px) calc(100vw - 2.5rem), (max-width: 1279px) 50vw, 33vw" src={current.images.card ?? current.images.primary}/></div><h2 className="display mt-3 text-xl leading-none">{current.collection}</h2><p className="mt-1 text-[.68rem] uppercase tracking-[.08em] text-[#585b55]">{current.marketingSize} · {current.finish}</p></Link><div className="mt-3 md:max-h-0 md:overflow-hidden md:opacity-0 md:transition-all md:group-hover:max-h-96 md:group-hover:opacity-100 md:group-focus-within:max-h-96"><button aria-expanded={open} className="min-h-11 text-[.68rem] font-bold uppercase tracking-[.12em] underline underline-offset-6 md:hidden" onClick={() => setOpen(value => !value)} type="button">{t.view}</button><div className={`${open ? "block" : "hidden"} mt-4 gap-5 md:block`}><div className="grid gap-5 border-t border-[#202420]/14 pt-4 sm:grid-cols-2">{selectorKind === "colour" && <Options label={t.colours} options={colours} selected={selectedColour} onPreview={value => setPreview(family.members.find(member => variantColor(member) === value) ?? null)} onChoose={value => chooseAttribute("color", value)}/>} {selectorKind === "type" && <Options label={t.types} options={types} selected={selectedType} onPreview={value => setPreview(family.members.find(member => variantType(member) === value) ?? null)} onChoose={value => chooseAttribute("type", value)}/>}<Options label={t.sizes} options={sizes} selected={variantSize(selected)} onPreview={value => setPreview(compatible.find(member => variantSize(member) === value) ?? null)} onChoose={value => chooseAttribute("size", value)}/></div></div></div><Link className="mt-3 block w-full border border-[#314438] bg-[#314438] px-3 py-3 text-center text-[.68rem] font-bold uppercase tracking-[.12em] text-[#f7f5ef] transition-colors hover:bg-[#26382f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#314438]" href={`${locale === "sv" ? "/sv" : ""}/request-quote?product=${encodeURIComponent(matchingSelected.slug)}`}>{t.quote} ↗</Link></article>;
 }
 
 function imageAspect(_product: TileProduct) {
