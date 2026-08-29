@@ -54,7 +54,7 @@ function Shell({ compact = false, label, title, children }: { compact?: boolean;
 
 const applicationGroups = [
   ["floor", "Floor", "Interior floors", "Porcelain surfaces for interior floor applications across professional projects.", "Golvytor", "Porslinsytor för golv i professionella interiörprojekt."],
-  ["wall", "Wall", "Interior walls", "Surface options for interior wall applications and architectural finishes.", "Väggytor", "Ytalternativ för innerväggar och arkitektoniska finishar."],
+  ["wall", "Wall", "Interior walls", "Surface options for interior wall applications and architectural finishes.", "Väggytor", "Ytalternativ för innerväggar och arkitektoniska ytbehandlingar."],
   ["outdoor", "Outdoor", "Outdoor", "Outdoor-classified porcelain surfaces for exterior project applications.", "Utomhus", "Porslinsytor klassificerade för utomhusprojekt."],
   ["stair", "Stair", "Stair", "Purpose-specific stair and U-stair surface options where available.", "Trappa", "Särskilda ytformat för trappor och U-trappor där de finns."],
   ["pool", "Pool", "Pool / wet areas", "Surfaces explicitly classified for pool or wet-area applications.", "Pool / våtutrymmen", "Ytor som uttryckligen är klassificerade för pool eller våtutrymmen."],
