@@ -1,6 +1,5 @@
 import { siteConfig } from "../../config/site";
 import type { TileProduct } from "../../data/tile-products";
-import { productMetadata } from "./product-metadata";
 
 export type Locale = "en" | "sv";
 
@@ -27,8 +26,7 @@ export function breadcrumbSchema(items: Array<{ name: string; path: string }>) {
 }
 
 export function productSchema(product: TileProduct, locale: Locale) {
-  const metadata = productMetadata(product, locale);
-  const description = metadata.customDescriptionIsUsable ? (locale === "sv" ? product.seo?.descriptionSv : product.seo?.descriptionEn) : metadata.description;
+  const description = locale === "sv" ? product.seo?.descriptionSv : product.seo?.descriptionEn;
   const properties = [
     ["Size", product.marketingSize], ["Finish", product.finish], ["Thickness", product.thicknessMm ? `${product.thicknessMm} mm` : null],
     ["Body", product.body], ["Collection", product.collection],
