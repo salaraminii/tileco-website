@@ -2,21 +2,17 @@ import type { TileProduct } from "../../data/tile-products";
 export type ProductMetadataLocale = "en" | "sv";
 
 const known = (value: string | null | undefined) => {
-  const trimmed = typeof value === "string" ? value.trim() : null;
+  const trimmed = value?.trim();
   return trimmed && trimmed !== "Not confirmed" ? trimmed : null;
 };
 
-const nameOf = (product: TileProduct) => {
-  const collection = known(product.collection) ?? "TileCo surface";
-  const variant = known(product.variant);
-  return `${collection}${variant ? ` ${variant}` : ""}`;
-};
+const nameOf = (product: TileProduct) => `${product.collection}${product.variant && known(product.variant) ? ` ${product.variant}` : ""}`;
 
 const categoryLabel = (category: TileProduct["category"], locale: ProductMetadataLocale) => {
   const labels = locale === "sv"
     ? { indoor: "inomhusyta", outdoor: "utomhusyta", "large-format": "storformatyta", facade: "fasadyta", stair: "trappyta", pool: "pool- och våtrumsyta", special: "arkitektonisk yta" }
     : { indoor: "interior surface", outdoor: "outdoor surface", "large-format": "large-format surface", facade: "facade surface", stair: "stair surface", pool: "pool and wet-area surface", special: "architectural surface" };
-  return labels[category] ?? (locale === "sv" ? "arkitektonisk yta" : "architectural surface");
+  return labels[category];
 };
 
 const applicationLabel = (value: string, locale: ProductMetadataLocale) => {
@@ -49,8 +45,7 @@ export function productMetadata(product: TileProduct, locale: ProductMetadataLoc
   const finish = known(product.finish);
   const titleParts = [name, size, finish].filter(Boolean);
   const title = `${titleParts.join(" ")} | TileCo`;
-  const rawApplications = Array.isArray(product.applications) ? product.applications : [];
-  const applications = [...new Set(rawApplications.filter((application): application is string => typeof application === "string").map((application) => applicationLabel(application, locale)).filter((value): value is string => Boolean(value)))];
+  const applications = [...new Set(product.applications.map((application) => applicationLabel(application, locale)).filter((value): value is string => Boolean(value)))];
   const category = categoryLabel(product.category, locale);
   const description = locale === "sv"
     ? applications.length
