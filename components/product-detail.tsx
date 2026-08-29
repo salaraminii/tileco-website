@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ProductViewTracker } from "./analytics-tracker";
 import type { TileProduct } from "../data/tile-products";
+import { productDescriptions } from "../data/product-descriptions";
 import { localePath } from "../lib/locale-routes";
 import { SurfaceImage } from "./surface-image";
 import { ProductImageViewer } from "./product-image-viewer";
@@ -24,7 +25,7 @@ export function ProductDetail({ locale, product, relatedProducts, familyProducts
   const galleryImages = distinctGalleryImages(product);
   const useCases = getProductUseCases(product);
   const isLowResolution = product.images.imageQuality === "low";
-const description = locale === "sv" ? "Porcelänyta för arkitektoniska och professionella projekt." : "Porcelain surface for architectural and professional project applications.";
+const description = productDescriptions[product.slug as keyof typeof productDescriptions]?.[locale] ?? (locale === "sv" ? "Porcelänyta för arkitektoniska och professionella projekt." : "Porcelain surface for architectural and professional project applications.");
   return <><ProductViewTracker locale={locale} product={name}/><main className="pt-24">
     <section className="container py-8"><Link className="inline-flex min-h-11 items-center text-[.7rem] font-bold uppercase tracking-[.12em] underline underline-offset-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-5" href={productsPath}>← {t.back}</Link></section>
     <section className="container grid gap-10 pb-20 lg:grid-cols-[1.12fr_.88fr] lg:items-center lg:pb-28"><ProductImageViewer alt={`${name} TileCo surface`} detail={product.images.detail} gallery={galleryImages} imageQuality={product.images.imageQuality} isLowResolution={isLowResolution} primary={product.images.primary} priority sizes="(max-width: 1023px) calc(100vw - 2.5rem), 58vw"/><div className="lg:pl-10"><h1 className="display text-5xl leading-[.9] sm:text-6xl lg:text-7xl">{product.collection}</h1>{product.variant && <p className="display mt-3 text-3xl leading-none text-[#5d675e] sm:text-4xl">{product.variant}</p>}<p className="mt-7 max-w-lg text-lg leading-8 text-[#585b55]">{description}</p><ProductVariantSelector familyProducts={familyProducts} locale={locale} members={familyProducts} product={product}/><dl className="mt-9 grid border-t border-[#202420]/18 sm:grid-cols-2">{heroSpecs.map(([label, value]) => <Spec key={label} label={label} value={String(value)} />)}</dl><div className="mt-9 flex flex-wrap gap-3"><Link className="button button-dark" href={quoteHref}>{t.quote}<span aria-hidden="true" className="arrow">↗</span></Link><Link className="button border border-[#202420]/40" href={sampleHref}>{t.sample}<span aria-hidden="true" className="arrow">↗</span></Link></div></div></section>
