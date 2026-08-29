@@ -7,6 +7,7 @@ import { draftMode } from "next/headers";
 import { getAdminIdentity } from "../../../../lib/admin/auth";
 import { JsonLd } from "../../../../components/json-ld";
 import { breadcrumbSchema, productSchema } from "../../../../lib/seo/structured-data";
+import { productMetadata } from "../../../../lib/seo/product-metadata";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -20,19 +21,15 @@ async function productForRequest(slug: string) {
 }
 
 const nameOf = (collection: string, variant?: string) => `${collection}${variant ? ` ${variant}` : ""}`;
-const known = (value: string | null | undefined) => value && value !== "Not confirmed" ? value : null;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const product = await productForRequest(slug);
   if (!product || (locale !== "en" && locale !== "sv")) return {};
-  const name = nameOf(product.collection, product.variant);
-  const detail = [product.marketingSize !== "Not confirmed" ? product.marketingSize.replace(" cm", "") : null, known(product.finish)].filter(Boolean).join(" ");
-  const description = (locale === "sv" ? product.seo?.descriptionSv : product.seo?.descriptionEn) || (locale === "sv"
-    ? `${name}${detail ? ` ${detail}` : ""} — TileCo-yta för professionella projekt. Teknisk information finns på begäran.`
-    : `${name}${detail ? ` ${detail}` : ""} — a TileCo surface for professional projects. Technical information is available on request.`);
+  const generated = productMetadata(product, locale);
+  const description = generated.customDescriptionIsUsable ? (locale === "sv" ? product.seo?.descriptionSv : product.seo?.descriptionEn) as string : generated.description;
   const canonical = locale === "sv" ? `/sv/products/${slug}` : `/products/${slug}`;
-  const title = (locale === "sv" ? product.seo?.titleSv : product.seo?.titleEn) || `${name}${detail ? ` ${detail}` : ""}`;
+  const title = generated.customTitleIsUsable ? (locale === "sv" ? product.seo?.titleSv : product.seo?.titleEn) as string : generated.title;
   return {
     title,
     description,
