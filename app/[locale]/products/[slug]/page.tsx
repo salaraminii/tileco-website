@@ -82,6 +82,7 @@ export default async function Page({ params }: Props) {
   try { schema = productSchema(product, locale); console.log("[product-detail][%s][stage:productSchema-ok]", slug); } catch (error) { diagnosticError(slug, "productSchema", error); throw error; }
   try { breadcrumbs = breadcrumbSchema([{ name: locale === "sv" ? "Hem" : "Home", path: home }, { name: locale === "sv" ? "Produkter" : "Products", path: `${home === "/" ? "" : "/sv"}/products` }, { name: product.collection, path: `${home === "/" ? "" : "/sv"}/collections` }, { name, path: `${home === "/" ? "" : "/sv"}/products/${product.slug}` }]); console.log("[product-detail][%s][stage:breadcrumb-ok]", slug); } catch (error) { diagnosticError(slug, "breadcrumbSchema", error); throw error; }
   try { JSON.stringify(schema); JSON.stringify(breadcrumbs); console.log("[product-detail][%s][stage:props-ready]", slug); } catch (error) { diagnosticError(slug, "json-serialization", error); throw error; }
+  console.log("[product-detail][%s][stage:product-detail-props]", slug, { applicationsIsArray: Array.isArray(product.applications), applicationsCount: Array.isArray(product.applications) ? product.applications.length : 0 });
   console.log("[product-detail][%s][stage:render-ready]", slug);
   return <><JsonLd data={schema} /><JsonLd data={breadcrumbs} /><ProductDetail familyProducts={familyProducts} locale={locale} product={product} relatedProducts={relatedProducts} /></>;
 }
