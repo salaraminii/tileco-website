@@ -1,5 +1,13 @@
 export type SiteLocale = "en" | "sv";
 
+const localizedGuideRoutes: Record<string, string> = {
+  "/guides": "/sv/guider",
+  "/guides/porcelain-tiles-for-projects": "/sv/guider/granitkeramik-for-projekt",
+  "/guides/tile-specification-checklist": "/sv/guider/checklista-for-kakelspecifikation",
+  "/guides/large-format-tiles": "/sv/guider/storformatsplattor",
+};
+const reverseLocalizedGuideRoutes = Object.fromEntries(Object.entries(localizedGuideRoutes).map(([en, sv]) => [sv, en]));
+
 /** Returns the public URL for a locale. English intentionally has no prefix. */
 export function localePath(locale: SiteLocale, path = "/") {
   const withoutLocale = path.replace(/^\/(?:en|sv)(?=\/|$)/, "") || "/";
@@ -10,5 +18,8 @@ export function localePath(locale: SiteLocale, path = "/") {
 
 /** Replaces only a leading locale segment, retaining deeper route segments. */
 export function localizedPathname(pathname: string, locale: SiteLocale) {
-  return localePath(locale, pathname);
+  const cleanPath = pathname || "/";
+  if (locale === "sv" && localizedGuideRoutes[cleanPath]) return localizedGuideRoutes[cleanPath];
+  if (locale === "en" && reverseLocalizedGuideRoutes[cleanPath]) return reverseLocalizedGuideRoutes[cleanPath];
+  return localePath(locale, cleanPath);
 }
