@@ -39,6 +39,8 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
   const dialogRef = useRef<HTMLDivElement>(null);
   const imageAreaRef = useRef<HTMLDivElement>(null);
   const dragOrigin = useRef<{ point: Point; pan: Point } | null>(null);
+  const swipeOrigin = useRef<Point | null>(null);
+  const swiped = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
   const [hoverOrigin, setHoverOrigin] = useState("50% 50%");
   const [isHovering, setIsHovering] = useState(false);
@@ -52,6 +54,11 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
     setSelectedImage((current) => visibleImages.includes(current) ? current : primary);
   }, [primary, gallery]);
   const lightboxImages = uniqueImages([detail, primary, ...gallery]);
+  const selectAdjacentImage = (direction: number) => {
+    if (visibleImages.length < 2) return;
+    const currentIndex = Math.max(0, visibleImages.indexOf(selectedImage));
+    setSelectedImage(visibleImages[(currentIndex + direction + visibleImages.length) % visibleImages.length]);
+  };
   const maxZoom = imageQuality === "low" ? 2 : imageQuality === "medium" ? 3 : 4;
   const activeImage = lightboxImages[activeIndex] ?? primary;
   const imageClass = "object-contain p-5 sm:p-8";
@@ -116,16 +123,36 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
   const finishDrag = () => { dragOrigin.current = null; setIsDragging(false); };
 
   return <>
-    <button ref={triggerRef} type="button" aria-label="Open image viewer" onClick={open} onPointerMove={(event) => {
-      if (event.pointerType !== "mouse" || reduceMotion) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      setHoverOrigin(`${clamp(((event.clientX - rect.left) / rect.width) * 100, 0, 100)}% ${clamp(((event.clientY - rect.top) / rect.height) * 100, 0, 100)}%`);
-      setIsHovering(true);
-    }} onPointerLeave={() => setIsHovering(false)} className={`relative aspect-[1.06] w-full overflow-hidden border border-black/[.08] bg-[#FFFFFF] text-left outline-none focus-visible:ring-2 focus-visible:ring-[#314438] focus-visible:ring-offset-4 md:cursor-zoom-in ${isLowResolution ? "mx-auto max-w-[32rem]" : ""}`}>
-      <div className={reduceMotion ? "absolute inset-0" : "absolute inset-0 transition-transform duration-500 ease-out"} style={{ transform: isHovering ? "scale(1.2)" : "scale(1)", transformOrigin: hoverOrigin }}>
-        <SurfaceImage alt={alt} className={imageClass} priority={priority && selectedImage === primary} sizes={sizes} src={selectedImage}/>
-      </div>
-    </button>
+    <div className={`relative aspect-[1.06] w-full overflow-hidden border border-black/[.08] bg-[#FFFFFF] ${isLowResolution ? "mx-auto max-w-[32rem]" : ""}`}>
+      <button ref={triggerRef} type="button" aria-label="Open image viewer" onClick={() => { if (swiped.current) { swiped.current = false; return; } open(); }} onKeyDown={(event) => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          selectAdjacentImage(event.key === "ArrowLeft" ? -1 : 1);
+        }
+      }} onPointerDown={(event) => { swipeOrigin.current = { x: event.clientX, y: event.clientY }; }} onPointerUp={(event) => {
+        const origin = swipeOrigin.current;
+        swipeOrigin.current = null;
+        if (!origin || visibleImages.length < 2) return;
+        const deltaX = event.clientX - origin.x, deltaY = event.clientY - origin.y;
+        if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+        swiped.current = true;
+        selectAdjacentImage(deltaX < 0 ? 1 : -1);
+      }} onPointerCancel={() => { swipeOrigin.current = null; }} onPointerMove={(event) => {
+        if (event.pointerType !== "mouse" || reduceMotion) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        setHoverOrigin(`${clamp(((event.clientX - rect.left) / rect.width) * 100, 0, 100)}% ${clamp(((event.clientY - rect.top) / rect.height) * 100, 0, 100)}%`);
+        setIsHovering(true);
+      }} onPointerLeave={() => { setIsHovering(false); swipeOrigin.current = null; }} style={{ touchAction: "pan-y" }} className="absolute inset-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#314438] focus-visible:ring-inset md:cursor-zoom-in">
+        <div className={reduceMotion ? "absolute inset-0" : "absolute inset-0 transition-transform duration-500 ease-out"} style={{ transform: isHovering ? "scale(1.2)" : "scale(1)", transformOrigin: hoverOrigin }}>
+          <SurfaceImage alt={alt} className={imageClass} priority={priority && selectedImage === primary} sizes={sizes} src={selectedImage}/>
+        </div>
+      </button>
+      {visibleImages.length > 1 && <>
+        <button type="button" aria-label="Previous image" onClick={(event) => { event.stopPropagation(); selectAdjacentImage(-1); }} className="absolute left-3 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center border border-[#202420]/20 bg-[#f8f4ea]/85 text-[#202420] transition-colors duration-200 hover:bg-[#f8f4ea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#314438]"><Icon name="previous"/></button>
+        <button type="button" aria-label="Next image" onClick={(event) => { event.stopPropagation(); selectAdjacentImage(1); }} className="absolute right-3 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center border border-[#202420]/20 bg-[#f8f4ea]/85 text-[#202420] transition-colors duration-200 hover:bg-[#f8f4ea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#314438]"><Icon name="next"/></button>
+        <span aria-hidden="true" className="absolute bottom-3 right-3 z-10 bg-[#f8f4ea]/85 px-2 py-1 text-[.65rem] font-bold tracking-[.08em] text-[#202420]">{visibleImages.indexOf(selectedImage) + 1} / {visibleImages.length}</span>
+      </>}
+    </div>
     {visibleImages.length > 1 && <div aria-label="Product image gallery" className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1" role="list">
       {visibleImages.map((image, index) => <button aria-current={image === selectedImage ? "true" : undefined} aria-label={`${alt} image ${index + 1}${image === primary ? ", primary" : ""}`} className={`relative size-16 shrink-0 overflow-hidden border bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#314438] sm:size-20 ${image === selectedImage ? "border-[#314438]" : "border-black/[.12]"}`} key={image} onClick={() => setSelectedImage(image)} type="button"><SurfaceImage alt="" aria-hidden className="object-contain p-1" sizes="80px" src={image}/></button>)}
     </div>}
