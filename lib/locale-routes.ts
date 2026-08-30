@@ -11,6 +11,7 @@ const localizedGuideRoutes: Record<string, string> = {
   "/guides/contractor-tile-coordination": "/sv/guider/samordning-av-plattor",
   "/guides/outdoor-porcelain-projects": "/sv/guider/granitkeramik-for-utomhusprojekt",
   "/guides/commercial-interior-tile-planning": "/sv/guider/planering-av-plattor-for-kommersiella-interiorer",
+  "/guides/architect-tile-specification-workflow": "/sv/guider/arkitektens-arbetsflode-for-kakelspecifikation",
 };
 const reverseLocalizedGuideRoutes = Object.fromEntries(Object.entries(localizedGuideRoutes).map(([en, sv]) => [sv, en]));
 

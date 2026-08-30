@@ -22,7 +22,7 @@ export function middleware(request: NextRequest) {
     destination.pathname = "/sv/guider";
     return NextResponse.redirect(destination, 308);
   }
-  const swedishGuideMatch = pathname.match(/^\/sv\/guides\/(granitkeramik-for-projekt|checklista-for-kakelspecifikation|storformatsplattor|ytbehandlingar|projektsourcing-av-plattor|plattor-for-hotellprojekt|samordning-av-plattor|granitkeramik-for-utomhusprojekt|planering-av-plattor-for-kommersiella-interiorer)$/);
+  const swedishGuideMatch = pathname.match(/^\/sv\/guides\/(granitkeramik-for-projekt|checklista-for-kakelspecifikation|storformatsplattor|ytbehandlingar|projektsourcing-av-plattor|plattor-for-hotellprojekt|samordning-av-plattor|granitkeramik-for-utomhusprojekt|planering-av-plattor-for-kommersiella-interiorer|arkitektens-arbetsflode-for-kakelspecifikation)$/);
   if (swedishGuideMatch) {
     const destination = request.nextUrl.clone();
     destination.pathname = `/sv/guider/${swedishGuideMatch[1]}`;
