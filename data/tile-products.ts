@@ -51,20 +51,26 @@ const materialImages = (folder: string, imageQuality: ProductImageQuality, hasDe
   ...(hasDetail ? { detail: `${productImageRoot}/${folder}/detail.webp` } : {}),
   imageQuality,
 });
+const generatedGalleryImages = (folder: string, imageQuality: ProductImageQuality): TileProduct["images"] => ({
+  ...materialImages(folder, imageQuality),
+  detail: `${productImageRoot}/${folder}/product-01.webp`,
+  secondary: `${productImageRoot}/${folder}/product-02.webp`,
+  applications: [1, 2].map((index) => ({ role: `application_${index}` as "application_1" | "application_2", url: `${productImageRoot}/${folder}/application-0${index}.webp`, source: "generated" as const })),
+});
 
 // Verified assets are assigned only where the current TileCo SKU is a trustworthy match.
 // Every other SKU deliberately receives the neutral TileCo placeholder rather than a visually similar product.
 const verifiedProductImages: Record<string, TileProduct["images"]> = {
-  avisa: materialImages("avisa", "high"), dayan: materialImages("dayan", "low"), melina: materialImages("melina", "high"),
+  avisa: generatedGalleryImages("avisa", "high"), dayan: generatedGalleryImages("dayan", "low"), melina: generatedGalleryImages("melina", "high"),
   "mateo-light-cream": materialImages("mateo/light-cream", "low"), "natali-cream": materialImages("natali/cream", "low"), "prato-a1": materialImages("prato/a1", "low"),
-  "anison-silver": materialImages("anison/silver", "low"), "anison-gray": materialImages("anison/gray", "low"), "london-cream": materialImages("london/cream", "low"), "london-gray": materialImages("london/gray", "low"),
+  "anison-silver": materialImages("anison/silver", "low"), "anison-gray": materialImages("anison/gray", "low"), "london-cream": generatedGalleryImages("london/cream", "low"), "london-gray": materialImages("london/gray", "low"),
   "sanches-silver": materialImages("sanches/silver", "medium"), "sanches-gray": materialImages("sanches/gray", "medium"), "tokyo-gray": materialImages("tokyo/gray", "medium"),
   "pietra-a1": materialImages("pietra/a1", "low"), "pietra-a2": materialImages("pietra/a2", "low"), "pietra-a4": materialImages("pietra/a4", "low"),
   "raphael-cream": materialImages("raphael/cream", "low"), "raphael-silver": materialImages("raphael/silver", "low"), "raphael-gray": materialImages("raphael/gray", "low"), "raphael-grafito": materialImages("raphael/grafito", "low"),
   "zagalo-cream-rocky": materialImages("zagalo/cream-rocky", "low"), "zagalo-silver-rocky": materialImages("zagalo/silver-rocky", "low"), "zagalo-grafito-rocky": materialImages("zagalo/grafito-rocky", "low"),
   "kanzas-silver": materialImages("kanzas/silver-60-120", "medium"),
   "tokyo-silver": materialImages("tokyo", "medium"),
-  "cafu-silver": materialImages("cafu/silver", "medium"), "cafu-gray": materialImages("cafu/gray", "medium"),
+  "cafu-silver": generatedGalleryImages("cafu/silver", "medium"), "cafu-gray": generatedGalleryImages("cafu/gray", "medium"),
   "marrica-silver": materialImages("marrica/silver", "medium"), "marrica-gray": materialImages("marrica/gray", "medium"),
   "cafu-grafito": materialImages("cafu/grafito", "medium"), "marrica-grafito": materialImages("marrica/grafito", "medium"),
   "carrara-classic": materialImages("carrara/classic", "medium"),
