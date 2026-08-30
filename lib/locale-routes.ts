@@ -7,6 +7,7 @@ const localizedGuideRoutes: Record<string, string> = {
   "/guides/large-format-tiles": "/sv/guider/storformatsplattor",
   "/guides/tile-finishes": "/sv/guider/ytbehandlingar",
   "/guides/project-tile-sourcing-sweden": "/sv/guider/projektsourcing-av-plattor",
+  "/guides/tiles-for-hospitality-projects": "/sv/guider/plattor-for-hotellprojekt",
 };
 const reverseLocalizedGuideRoutes = Object.fromEntries(Object.entries(localizedGuideRoutes).map(([en, sv]) => [sv, en]));
 

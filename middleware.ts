@@ -22,7 +22,7 @@ export function middleware(request: NextRequest) {
     destination.pathname = "/sv/guider";
     return NextResponse.redirect(destination, 308);
   }
-  const swedishGuideMatch = pathname.match(/^\/sv\/guides\/(granitkeramik-for-projekt|checklista-for-kakelspecifikation|storformatsplattor|ytbehandlingar|projektsourcing-av-plattor)$/);
+  const swedishGuideMatch = pathname.match(/^\/sv\/guides\/(granitkeramik-for-projekt|checklista-for-kakelspecifikation|storformatsplattor|ytbehandlingar|projektsourcing-av-plattor|plattor-for-hotellprojekt)$/);
   if (swedishGuideMatch) {
     const destination = request.nextUrl.clone();
     destination.pathname = `/sv/guider/${swedishGuideMatch[1]}`;
