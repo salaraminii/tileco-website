@@ -46,6 +46,11 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<Point>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const visibleImages = uniqueImages([primary, ...gallery]);
+  const [selectedImage, setSelectedImage] = useState(primary);
+  useEffect(() => {
+    setSelectedImage((current) => visibleImages.includes(current) ? current : primary);
+  }, [primary, gallery]);
   const lightboxImages = uniqueImages([detail, primary, ...gallery]);
   const maxZoom = imageQuality === "low" ? 2 : imageQuality === "medium" ? 3 : 4;
   const activeImage = lightboxImages[activeIndex] ?? primary;
@@ -54,7 +59,7 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
   const resetView = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
   const close = () => { setIsOpen(false); resetView(); };
   const open = () => {
-    setActiveIndex(Math.max(0, lightboxImages.indexOf(detail ?? primary)));
+    setActiveIndex(Math.max(0, lightboxImages.indexOf(selectedImage)));
     resetView();
     setIsOpen(true);
   };
@@ -118,9 +123,12 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
       setIsHovering(true);
     }} onPointerLeave={() => setIsHovering(false)} className={`relative aspect-[1.06] w-full overflow-hidden border border-black/[.08] bg-[#FFFFFF] text-left outline-none focus-visible:ring-2 focus-visible:ring-[#314438] focus-visible:ring-offset-4 md:cursor-zoom-in ${isLowResolution ? "mx-auto max-w-[32rem]" : ""}`}>
       <div className={reduceMotion ? "absolute inset-0" : "absolute inset-0 transition-transform duration-500 ease-out"} style={{ transform: isHovering ? "scale(1.2)" : "scale(1)", transformOrigin: hoverOrigin }}>
-        <SurfaceImage alt={alt} className={imageClass} priority={priority} sizes={sizes} src={primary}/>
+        <SurfaceImage alt={alt} className={imageClass} priority={priority && selectedImage === primary} sizes={sizes} src={selectedImage}/>
       </div>
     </button>
+    {visibleImages.length > 1 && <div aria-label="Product image gallery" className="mt-3 flex max-w-full gap-2 overflow-x-auto pb-1" role="list">
+      {visibleImages.map((image, index) => <button aria-current={image === selectedImage ? "true" : undefined} aria-label={`${alt} image ${index + 1}${image === primary ? ", primary" : ""}`} className={`relative size-16 shrink-0 overflow-hidden border bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#314438] sm:size-20 ${image === selectedImage ? "border-[#314438]" : "border-black/[.12]"}`} key={image} onClick={() => setSelectedImage(image)} type="button"><SurfaceImage alt="" aria-hidden className="object-contain p-1" sizes="80px" src={image}/></button>)}
+    </div>}
     {isOpen && createPortal(<div role="dialog" aria-modal="true" aria-label={alt} ref={dialogRef} tabIndex={-1} onKeyDown={handleDialogKeyDown} onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }} className="fixed inset-0 z-[300] flex items-center justify-center bg-[#101411]/[.92] px-4 py-5 text-[#f8f4ea] outline-none sm:px-8 sm:py-8">
       <div className="relative flex h-full w-full max-w-[112rem] flex-col">
         <div className="flex items-center justify-between gap-3 pb-4">
