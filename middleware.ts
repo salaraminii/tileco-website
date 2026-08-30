@@ -14,6 +14,21 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(destination, 308);
   }
 
+  // Keep the Swedish Guides namespace canonical. Only redirect known Swedish
+  // guide slugs; unknown paths continue through normal routing and do not
+  // create duplicate pages under /sv/guides.
+  if (pathname === "/sv/guides") {
+    const destination = request.nextUrl.clone();
+    destination.pathname = "/sv/guider";
+    return NextResponse.redirect(destination, 308);
+  }
+  const swedishGuideMatch = pathname.match(/^\/sv\/guides\/(granitkeramik-for-projekt|checklista-for-kakelspecifikation|storformatsplattor)$/);
+  if (swedishGuideMatch) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = `/sv/guider/${swedishGuideMatch[1]}`;
+    return NextResponse.redirect(destination, 308);
+  }
+
   // English is the default public locale. Keep historic /en links working,
   // while ensuring crawlers and visitors land on the canonical URL.
   // A default-English public route is internally rewritten to /en with this
