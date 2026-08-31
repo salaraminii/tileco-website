@@ -21,6 +21,7 @@ type ProductImageViewerProps = {
 type Point = { x: number; y: number };
 
 const clamp = (value: number, minimum: number, maximum: number) => Math.min(Math.max(value, minimum), maximum);
+const distanceBetween = (first: Point, second: Point) => Math.hypot(second.x - first.x, second.y - first.y);
 const uniqueImages = (images: Array<string | undefined>) => [...new Set(images.filter((image): image is string => Boolean(image)))];
 const LIGHTBOX_TRANSITION_MS = 900;
 
@@ -42,6 +43,9 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
   const dragOrigin = useRef<{ point: Point; pan: Point } | null>(null);
   const swipeOrigin = useRef<Point | null>(null);
   const modalSwipeOrigin = useRef<Point | null>(null);
+  const activePointers = useRef(new Map<number, Point>());
+  const pinchOrigin = useRef<{ distance: number; zoom: number } | null>(null);
+  const pinchActive = useRef(false);
   const swiped = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
   const [hoverOrigin, setHoverOrigin] = useState("50% 50%");
@@ -127,18 +131,61 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (transition) return;
+    activePointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (activePointers.current.size >= 2) {
+      const points = [...activePointers.current.values()];
+      pinchOrigin.current = { distance: distanceBetween(points[0], points[1]), zoom };
+      pinchActive.current = true;
+      dragOrigin.current = null;
+      modalSwipeOrigin.current = null;
+      setIsDragging(false);
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
     if (zoom === 1) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     dragOrigin.current = { point: { x: event.clientX, y: event.clientY }, pan };
     setIsDragging(true);
   };
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (activePointers.current.has(event.pointerId)) activePointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinchActive.current && activePointers.current.size >= 2 && pinchOrigin.current) {
+      const points = [...activePointers.current.values()];
+      const nextZoom = clamp(pinchOrigin.current.zoom * distanceBetween(points[0], points[1]) / Math.max(pinchOrigin.current.distance, 1), 1, maxZoom);
+      setZoom(nextZoom);
+      if (nextZoom === 1) setPan({ x: 0, y: 0 });
+      return;
+    }
     if (!dragOrigin.current || !imageAreaRef.current) return;
     const rect = imageAreaRef.current.getBoundingClientRect();
     const maxX = (rect.width * (zoom - 1)) / 2, maxY = (rect.height * (zoom - 1)) / 2;
     setPan({ x: clamp(dragOrigin.current.pan.x + event.clientX - dragOrigin.current.point.x, -maxX, maxX), y: clamp(dragOrigin.current.pan.y + event.clientY - dragOrigin.current.point.y, -maxY, maxY) });
   };
   const finishDrag = () => { dragOrigin.current = null; setIsDragging(false); };
+  const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    activePointers.current.delete(event.pointerId);
+    if (pinchActive.current) {
+      if (activePointers.current.size < 2) { pinchActive.current = false; pinchOrigin.current = null; }
+      finishDrag();
+      modalSwipeOrigin.current = null;
+      return;
+    }
+    finishDrag();
+    const origin = modalSwipeOrigin.current;
+    modalSwipeOrigin.current = null;
+    if (!origin || transition || zoom > 1 || visibleImages.length < 2) return;
+    const deltaX = event.clientX - origin.x, deltaY = event.clientY - origin.y;
+    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    changeImage(deltaX < 0 ? 1 : -1);
+  };
+  const handlePointerCancel = (event: PointerEvent<HTMLDivElement>) => {
+    activePointers.current.delete(event.pointerId);
+    pinchActive.current = false;
+    pinchOrigin.current = null;
+    modalSwipeOrigin.current = null;
+    finishDrag();
+  };
 
   return <>
     <div className={`relative aspect-[1.06] w-full overflow-hidden border border-black/[.08] bg-[#FFFFFF] ${isLowResolution ? "mx-auto max-w-[32rem]" : ""}`}>
@@ -184,7 +231,7 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
           </div>
           <Control label="Close image viewer" onClick={close}><Icon name="close"/></Control>
         </div>
-          <div ref={imageAreaRef} onPointerDown={(event) => { handlePointerDown(event); if (zoom === 1) modalSwipeOrigin.current = { x: event.clientX, y: event.clientY }; }} onPointerMove={handlePointerMove} onPointerUp={(event) => { finishDrag(); const origin = modalSwipeOrigin.current; modalSwipeOrigin.current = null; if (!origin || zoom > 1 || visibleImages.length < 2) return; const deltaX = event.clientX - origin.x, deltaY = event.clientY - origin.y; if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return; changeImage(deltaX < 0 ? 1 : -1); }} onPointerCancel={() => { finishDrag(); modalSwipeOrigin.current = null; }} className={`relative min-h-0 w-full flex-1 overflow-hidden ${zoom > 1 ? (isDragging ? "cursor-grabbing" : "cursor-grab") : "cursor-default"}`} style={{ touchAction: zoom > 1 ? "none" : "pan-y" }}>
+          <div ref={imageAreaRef} onPointerDown={(event) => { handlePointerDown(event); if (!transition && !pinchActive.current && zoom === 1) modalSwipeOrigin.current = { x: event.clientX, y: event.clientY }; }} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerCancel} className={`relative min-h-0 w-full flex-1 overflow-hidden ${zoom > 1 ? (isDragging ? "cursor-grabbing" : "cursor-grab") : "cursor-default"}`} style={{ touchAction: "none" }}>
             {transition ? <>
               <div key={`outgoing-${transition.from}-${transition.to}`} className={`absolute inset-0 ${transition.direction === 1 ? "tileco-lightbox-slide-out-next" : "tileco-lightbox-slide-out-previous"}`}><SurfaceImage alt={alt} className="object-contain" priority={false} sizes="(max-width: 767px) 100vw, 92vw" src={transition.from}/></div>
               <div key={`incoming-${transition.from}-${transition.to}`} className={`absolute inset-0 ${transition.direction === 1 ? "tileco-lightbox-slide-in-next" : "tileco-lightbox-slide-in-previous"}`}><SurfaceImage alt={alt} className="object-contain" priority={false} sizes="(max-width: 767px) 100vw, 92vw" src={transition.to}/></div>
