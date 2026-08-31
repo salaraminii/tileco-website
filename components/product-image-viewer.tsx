@@ -40,6 +40,7 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
   const imageAreaRef = useRef<HTMLDivElement>(null);
   const dragOrigin = useRef<{ point: Point; pan: Point } | null>(null);
   const swipeOrigin = useRef<Point | null>(null);
+  const modalSwipeOrigin = useRef<Point | null>(null);
   const swiped = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
   const [hoverOrigin, setHoverOrigin] = useState("50% 50%");
@@ -53,25 +54,25 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
   useEffect(() => {
     setSelectedImage((current) => visibleImages.includes(current) ? current : primary);
   }, [primary, gallery]);
-  const lightboxImages = uniqueImages([detail, primary, ...gallery]);
   const selectAdjacentImage = (direction: number) => {
     if (visibleImages.length < 2) return;
     const currentIndex = Math.max(0, visibleImages.indexOf(selectedImage));
     setSelectedImage(visibleImages[(currentIndex + direction + visibleImages.length) % visibleImages.length]);
   };
   const maxZoom = imageQuality === "low" ? 2 : imageQuality === "medium" ? 3 : 4;
-  const activeImage = lightboxImages[activeIndex] ?? primary;
+  const activeImage = visibleImages[activeIndex] ?? primary;
   const imageClass = "object-contain p-5 sm:p-8";
 
   const resetView = () => { setZoom(1); setPan({ x: 0, y: 0 }); };
   const close = () => { setIsOpen(false); resetView(); };
   const open = () => {
-    setActiveIndex(Math.max(0, lightboxImages.indexOf(selectedImage)));
+    setActiveIndex(Math.max(0, visibleImages.indexOf(selectedImage)));
     resetView();
     setIsOpen(true);
   };
   const changeImage = (direction: number) => {
-    setActiveIndex((current) => (current + direction + lightboxImages.length) % lightboxImages.length);
+    if (visibleImages.length < 2) return;
+    setActiveIndex((current) => (current + direction + visibleImages.length) % visibleImages.length);
     resetView();
   };
   const updateZoom = (amount: number) => {
@@ -98,8 +99,8 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
     if (event.key === "+" || event.key === "=") { event.preventDefault(); updateZoom(0.25); return; }
     if (event.key === "-") { event.preventDefault(); updateZoom(-0.25); return; }
-    if (event.key === "ArrowLeft" && lightboxImages.length > 1) { event.preventDefault(); changeImage(-1); return; }
-    if (event.key === "ArrowRight" && lightboxImages.length > 1) { event.preventDefault(); changeImage(1); return; }
+    if (event.key === "ArrowLeft" && visibleImages.length > 1) { event.preventDefault(); changeImage(-1); return; }
+    if (event.key === "ArrowRight" && visibleImages.length > 1) { event.preventDefault(); changeImage(1); return; }
     if (event.key !== "Tab") return;
     const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
     if (!focusable?.length) return;
@@ -144,7 +145,7 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
         setIsHovering(true);
       }} onPointerLeave={() => { setIsHovering(false); swipeOrigin.current = null; }} style={{ touchAction: "pan-y" }} className="absolute inset-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#314438] focus-visible:ring-inset md:cursor-zoom-in">
         <div className={reduceMotion ? "absolute inset-0" : "absolute inset-0 transition-transform duration-500 ease-out"} style={{ transform: isHovering ? "scale(1.2)" : "scale(1)", transformOrigin: hoverOrigin }}>
-          <SurfaceImage alt={alt} className={imageClass} priority={priority && selectedImage === primary} sizes={sizes} src={selectedImage}/>
+          <SurfaceImage key={selectedImage} alt={alt} className={imageClass} priority={priority && selectedImage === primary} sizes={sizes} src={selectedImage}/>
         </div>
       </button>
       {visibleImages.length > 1 && <>
@@ -166,20 +167,21 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
           </div>
           <Control label="Close image viewer" onClick={close}><Icon name="close"/></Control>
         </div>
-        <div ref={imageAreaRef} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={finishDrag} onPointerCancel={finishDrag} className={`relative min-h-0 flex-1 overflow-hidden ${zoom > 1 ? (isDragging ? "cursor-grabbing" : "cursor-grab") : "cursor-default"}`} style={{ touchAction: zoom > 1 ? "none" : "manipulation" }}>
+        <div ref={imageAreaRef} onPointerDown={(event) => { handlePointerDown(event); if (zoom === 1) modalSwipeOrigin.current = { x: event.clientX, y: event.clientY }; }} onPointerMove={handlePointerMove} onPointerUp={(event) => { finishDrag(); const origin = modalSwipeOrigin.current; modalSwipeOrigin.current = null; if (!origin || zoom > 1 || visibleImages.length < 2) return; const deltaX = event.clientX - origin.x, deltaY = event.clientY - origin.y; if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return; changeImage(deltaX < 0 ? 1 : -1); }} onPointerCancel={() => { finishDrag(); modalSwipeOrigin.current = null; }} className={`relative min-h-0 flex-1 overflow-hidden ${zoom > 1 ? (isDragging ? "cursor-grabbing" : "cursor-grab") : "cursor-default"}`} style={{ touchAction: zoom > 1 ? "none" : "pan-y" }}>
           <div className={reduceMotion ? "absolute inset-0" : "absolute inset-0 transition-transform duration-200 ease-out"} style={{ transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
-            <SurfaceImage alt={alt} className="object-contain" priority sizes="(max-width: 767px) 100vw, 92vw" src={activeImage}/>
+            <SurfaceImage key={activeImage} alt={alt} className="object-contain" priority sizes="(max-width: 767px) 100vw, 92vw" src={activeImage}/>
           </div>
         </div>
-        {lightboxImages.length > 1 && <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between">
+        {visibleImages.length > 1 && <div className="pointer-events-auto absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between px-1 sm:px-3">
           <Control label="Previous image" onClick={() => changeImage(-1)}><Icon name="previous"/></Control>
           <Control label="Next image" onClick={() => changeImage(1)}><Icon name="next"/></Control>
         </div>}
+        {visibleImages.length > 1 && <span aria-hidden="true" className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-[#101411]/70 px-2 py-1 text-[.68rem] font-bold tracking-[.1em] text-[#f8f4ea]">{activeIndex + 1} / {visibleImages.length}</span>}
       </div>
     </div>, document.body)}
   </>;
 }
 
 function Control({ children, disabled = false, label, onClick }: { children: React.ReactNode; disabled?: boolean; label: string; onClick: () => void }) {
-  return <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="grid size-11 place-items-center border border-[#f8f4ea]/40 bg-[#101411]/30 text-[#f8f4ea] transition-colors duration-200 hover:bg-[#f8f4ea]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f8f4ea] disabled:cursor-not-allowed disabled:opacity-35"><span className="size-5">{children}</span></button>;
+  return <button type="button" aria-label={label} disabled={disabled} onClick={onClick} onMouseDown={(event) => event.stopPropagation()} className="grid size-11 cursor-pointer place-items-center border border-[#f8f4ea]/40 bg-[#101411]/30 text-[#f8f4ea] transition-colors duration-200 hover:bg-[#f8f4ea]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f8f4ea] disabled:cursor-not-allowed disabled:opacity-35"><span className="size-5">{children}</span></button>;
 }
