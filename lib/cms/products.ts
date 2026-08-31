@@ -123,10 +123,11 @@ function normalizedImages(row: ProductRow, images: PublicImageRow[], signedUrls:
   const primary = role("primary")[0]?.url ?? role("detail")[0]?.url ?? role("gallery")[0]?.url ?? role("card")[0]?.url ?? fallback?.primary ?? placeholder.primary;
   const card = role("card")[0]?.url ?? primary ?? fallback?.card ?? placeholder.card;
   const uniqueAfterPrimary = (values: Array<{ url: string }>) => values.map((value) => value.url).filter((value, index) => value !== primary && values.findIndex((item) => item.url === value) === index);
-  const detail = uniqueAfterPrimary(role("detail"))[0] ?? fallback?.detail;
+  const hasStaticGallery = Boolean(fallback?.detail?.endsWith("/product-01.webp") && fallback?.secondary?.endsWith("/product-02.webp") && fallback?.applications?.length === 2);
+  const detail = hasStaticGallery ? fallback?.detail : uniqueAfterPrimary(role("detail"))[0] ?? fallback?.detail;
   const gallery = uniqueAfterPrimary(role("gallery"));
-  const secondary = gallery[0] ?? fallback?.secondary;
-  const faces = gallery.length ? gallery.slice(1) : (fallback?.faces ?? []);
+  const secondary = hasStaticGallery ? fallback?.secondary : gallery[0] ?? fallback?.secondary;
+  const faces = hasStaticGallery ? [] : gallery.length ? gallery.slice(1) : (fallback?.faces ?? []);
   const sample = uniqueAfterPrimary(role("sample"))[0] ?? undefined;
   const cmsApplications = (["application_1", "application_2"] as const).flatMap((applicationRole) => role(applicationRole).slice(0, 1).map((image) => ({
     role: applicationRole,
