@@ -75,8 +75,8 @@ const verifiedProductImages: Record<string, TileProduct["images"]> = {
   "cafu-grafito": generatedGalleryImages("cafu/grafito", "medium"), "marrica-grafito": generatedGalleryImages("marrica/grafito", "medium"),
   "carrara-classic": generatedGalleryImages("carrara/classic", "medium"),
   "kanzas-silver-80-160-cm": generatedGalleryImages("kanzas/silver-80-160", "medium"), "kanzas-grafito-80-160-cm": generatedGalleryImages("kanzas/grafito-80-160", "medium"),
-  "kanzas-silver-stair": materialImages("kanzas/silver-stair", "low"), "kanzas-silver-u-stair": materialImages("kanzas/silver-u-stair", "low"),
-  sydney: materialImages("sydney", "medium"),
+  "kanzas-silver-stair": generatedGalleryImages("kanzas/silver-stair", "low"), "kanzas-silver-u-stair": generatedGalleryImages("kanzas/silver-u-stair", "low"),
+  sydney: generatedGalleryImages("sydney", "medium"),
   "tokyo-cream-75-150-cm": generatedGalleryImages("tokyo/cream-75-150", "medium"), "tokyo-silver-75-150-cm": generatedGalleryImages("tokyo/silver-75-150", "medium"), "tokyo-beige-80-120-cm": generatedGalleryImages("tokyo/beige-80-120", "low"),
   "calacatta-gold-80-160-cm": generatedGalleryImages("calacatta/gold-80-160", "medium"), "falcon-cream-80-160-cm": generatedGalleryImages("falcon/cream-80-160", "medium"), "falcon-white-80-160-cm": generatedGalleryImages("falcon/white-80-160", "medium"), "falcon-black-80-160-cm": generatedGalleryImages("falcon/black-80-160", "medium"),
 };
