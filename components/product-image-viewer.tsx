@@ -49,6 +49,8 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<Point>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
+  const [previousImage, setPreviousImage] = useState<string | null>(null);
   const visibleImages = uniqueImages([primary, ...gallery]);
   const [selectedImage, setSelectedImage] = useState(primary);
   useEffect(() => {
@@ -72,9 +74,18 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
   };
   const changeImage = (direction: number) => {
     if (visibleImages.length < 2) return;
+    const normalizedDirection: 1 | -1 = direction < 0 ? -1 : 1;
+    setSlideDirection(normalizedDirection);
+    if (reduceMotion) setPreviousImage(null);
+    else setPreviousImage(activeImage);
     setActiveIndex((current) => (current + direction + visibleImages.length) % visibleImages.length);
     resetView();
   };
+  useEffect(() => {
+    if (!previousImage || reduceMotion) return;
+    const timeout = window.setTimeout(() => setPreviousImage(null), 280);
+    return () => window.clearTimeout(timeout);
+  }, [activeImage, previousImage, reduceMotion]);
   const updateZoom = (amount: number) => {
     setZoom((current) => {
       const next = clamp(Number((current + amount).toFixed(2)), 1, maxZoom);
@@ -167,17 +178,19 @@ export function ProductImageViewer({ alt, primary, detail, gallery = [], imageQu
           </div>
           <Control label="Close image viewer" onClick={close}><Icon name="close"/></Control>
         </div>
-        <div ref={imageAreaRef} onPointerDown={(event) => { handlePointerDown(event); if (zoom === 1) modalSwipeOrigin.current = { x: event.clientX, y: event.clientY }; }} onPointerMove={handlePointerMove} onPointerUp={(event) => { finishDrag(); const origin = modalSwipeOrigin.current; modalSwipeOrigin.current = null; if (!origin || zoom > 1 || visibleImages.length < 2) return; const deltaX = event.clientX - origin.x, deltaY = event.clientY - origin.y; if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return; changeImage(deltaX < 0 ? 1 : -1); }} onPointerCancel={() => { finishDrag(); modalSwipeOrigin.current = null; }} className={`relative min-h-0 flex-1 overflow-hidden ${zoom > 1 ? (isDragging ? "cursor-grabbing" : "cursor-grab") : "cursor-default"}`} style={{ touchAction: zoom > 1 ? "none" : "pan-y" }}>
-          <div className={reduceMotion ? "absolute inset-0" : "absolute inset-0 transition-transform duration-200 ease-out"} style={{ transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
-            <SurfaceImage key={activeImage} alt={alt} className="object-contain" priority sizes="(max-width: 767px) 100vw, 92vw" src={activeImage}/>
+          <div ref={imageAreaRef} onPointerDown={(event) => { handlePointerDown(event); if (zoom === 1) modalSwipeOrigin.current = { x: event.clientX, y: event.clientY }; }} onPointerMove={handlePointerMove} onPointerUp={(event) => { finishDrag(); const origin = modalSwipeOrigin.current; modalSwipeOrigin.current = null; if (!origin || zoom > 1 || visibleImages.length < 2) return; const deltaX = event.clientX - origin.x, deltaY = event.clientY - origin.y; if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return; changeImage(deltaX < 0 ? 1 : -1); }} onPointerCancel={() => { finishDrag(); modalSwipeOrigin.current = null; }} className={`relative min-h-0 flex-1 overflow-hidden ${zoom > 1 ? (isDragging ? "cursor-grabbing" : "cursor-grab") : "cursor-default"}`} style={{ touchAction: zoom > 1 ? "none" : "pan-y" }}>
+            {previousImage && <div className={`absolute inset-0 ${slideDirection === 1 ? "tileco-lightbox-slide-out-next" : "tileco-lightbox-slide-out-previous"}`} style={{ transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}><SurfaceImage alt={alt} className="object-contain" priority={false} sizes="(max-width: 767px) 100vw, 92vw" src={previousImage}/></div>}
+            <div className={`absolute inset-0 ${reduceMotion ? "" : slideDirection === 1 ? "tileco-lightbox-slide-in-next" : "tileco-lightbox-slide-in-previous"}`} style={{ transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
+              <SurfaceImage key={activeImage} alt={alt} className="object-contain" priority={false} sizes="(max-width: 767px) 100vw, 92vw" src={activeImage}/>
+            </div>
           </div>
-        </div>
         {visibleImages.length > 1 && <div className="pointer-events-auto absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between px-1 sm:px-3">
           <Control label="Previous image" onClick={() => changeImage(-1)}><Icon name="previous"/></Control>
           <Control label="Next image" onClick={() => changeImage(1)}><Icon name="next"/></Control>
         </div>}
         {visibleImages.length > 1 && <span aria-hidden="true" className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-[#101411]/70 px-2 py-1 text-[.68rem] font-bold tracking-[.1em] text-[#f8f4ea]">{activeIndex + 1} / {visibleImages.length}</span>}
       </div>
+      <style>{`@keyframes tileco-lightbox-in-next{from{transform:translate3d(100%,0,0)}to{transform:translate3d(0,0,0)}}@keyframes tileco-lightbox-out-next{from{transform:translate3d(0,0,0)}to{transform:translate3d(-100%,0,0)}}@keyframes tileco-lightbox-in-previous{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}@keyframes tileco-lightbox-out-previous{from{transform:translate3d(0,0,0)}to{transform:translate3d(100%,0,0)}}.tileco-lightbox-slide-in-next{animation:tileco-lightbox-in-next 260ms ease-out both}.tileco-lightbox-slide-out-next{animation:tileco-lightbox-out-next 260ms ease-out both}.tileco-lightbox-slide-in-previous{animation:tileco-lightbox-in-previous 260ms ease-out both}.tileco-lightbox-slide-out-previous{animation:tileco-lightbox-out-previous 260ms ease-out both}@media(prefers-reduced-motion:reduce){.tileco-lightbox-slide-in-next,.tileco-lightbox-slide-out-next,.tileco-lightbox-slide-in-previous,.tileco-lightbox-slide-out-previous{animation:none}}`}</style>
     </div>, document.body)}
   </>;
 }
