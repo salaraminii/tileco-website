@@ -1,6 +1,6 @@
 export type SiteLocale = "en" | "sv";
 
-const localizedGuideRoutes: Record<string, string> = {
+export const localizedGuideRoutes: Record<string, string> = {
   "/guides": "/sv/guider",
   "/guides/porcelain-tiles-for-projects": "/sv/guider/granitkeramik-for-projekt",
   "/guides/tile-specification-checklist": "/sv/guider/checklista-for-kakelspecifikation",
@@ -20,6 +20,7 @@ export function localePath(locale: SiteLocale, path = "/") {
   const withoutLocale = path.replace(/^\/(?:en|sv)(?=\/|$)/, "") || "/";
   const normalizedPath = withoutLocale.startsWith("/") ? withoutLocale : `/${withoutLocale}`;
 
+  if (locale === "sv" && localizedGuideRoutes[normalizedPath]) return localizedGuideRoutes[normalizedPath];
   return locale === "sv" ? `/sv${normalizedPath === "/" ? "" : normalizedPath}` : normalizedPath;
 }
 

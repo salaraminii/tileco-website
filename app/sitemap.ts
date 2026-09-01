@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "../config/site";
 import { getPublicProducts } from "../lib/cms/products";
+import { localizedGuideRoutes } from "../lib/locale-routes";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url;
@@ -13,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ] as const;
   return locales.flatMap(({ prefix }) => [
     ...staticPaths.map((path) => ({ url: `${base}${prefix}${path}`, lastModified: new Date(), changeFrequency: path ? "monthly" as const : "weekly" as const, priority: path ? .7 : 1 })),
+    ...((prefix === "/sv" ? Object.values(localizedGuideRoutes) : Object.keys(localizedGuideRoutes)).map((path) => ({ url: `${base}${path}`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: .7 }))),
     ...products.map((product) => ({ url: `${base}${prefix}/products/${product.slug}`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: .6 })),
   ]);
 }
