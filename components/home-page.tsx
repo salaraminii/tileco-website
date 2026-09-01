@@ -36,7 +36,7 @@ const copy = {
     technical: ["Byggt för europeiska projekt", "Dokumentation som stödjer rätt beslut.", "Beroende på vald yta och projektets krav kan tillgänglig dokumentation omfatta CE-sammanhang, prestandadeklaration, EN 14411-information, vattenabsorption, halkmotstånd, frostbeständighet och brottstyrka. Tillgänglighet bekräftas under specifikationen."],
     audiences: ["Vem vi arbetar med", "Byggt kring dem som specificerar, levererar och distribuerar.", ["Arkitekter & Designers", "Specifikationsstöd, prover och material för ett tydligt designbeslut."], ["Entreprenörer", "Projektkvantiteter, leveransplanering och teknisk samordning."], ["Distributörer", "Ett genomtänkt leveranssamarbete för grossistledet och återkommande order."]],
     inspiration: ["Projektinspiration", "Ytor i arkitektoniskt sammanhang.", "Scenerna nedan är applikationsinspiration, inte påstådda TileCo-projekt."],
-    sample: ["Specificera med trygghet.", "Begär ett materialprov för ert projekt innan ni går vidare till inköp.", "Begär projektprov"],
+    sample: ["Specificera med trygghet.", "Begär ett materialprov för ert projekt innan ni går vidare till inköp.", "Begär prov"],
     rfq: ["Prata med vårt team", "Berätta vad ni söker. Vi hjälper er att strukturera nästa samtal om material, dokumentation och leverans.", "Begär pris"],
   },
 } as const;

@@ -5,7 +5,7 @@ import { localePath } from "../lib/locale-routes";
 import { siteConfig } from "../config/site";
 
 type Locale = "en" | "sv";
-const copy = { en: { label: "Contact TileCo", whatsapp: "WhatsApp", email: "Email", phone: "Phone", contact: "Contact" }, sv: { label: "Kontakta TileCo", whatsapp: "WhatsApp", email: "E-post", phone: "Telefon", contact: "Kontakt" } } as const;
+const copy = { en: { label: "Contact TileCo", whatsapp: "WhatsApp", email: "Email", phone: "Phone", contact: "Contact" }, sv: { label: "Kontakta oss", whatsapp: "WhatsApp", email: "E-post", phone: "Telefon", contact: "Kontakt" } } as const;
 
 function ContactIcon({ type }: { type: "whatsapp" | "email" | "phone" | "contact" }) {
   const props = { "aria-hidden": true, className: "size-4", fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const, strokeWidth: 1.6, viewBox: "0 0 24 24" };
