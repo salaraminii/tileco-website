@@ -25,11 +25,11 @@ export type MarketTaxonomy = {
 const taxonomy: Record<string, MarketTaxonomy> = {};
 const assign = (slugs: string[], style: MarketStyleCategory, colour: MarketColourFamily) => slugs.forEach((slug) => { taxonomy[slug] = { style, colour }; });
 
-assign(["mateo-light-cream", "natali-cream", "london-cream", "pietra-a1", "pietra-a2"], "Limestone & Soft Stone", "Cream");
+assign(["mateo-light-cream", "natali-cream", "pietra-a1", "pietra-a2"], "Limestone & Soft Stone", "Cream");
 assign(["dayan", "melina", "prato-a1"], "Limestone & Soft Stone", "Light Beige");
 assign(["pietra-a4"], "Limestone & Soft Stone", "Greige");
 assign(["tokyo-silver", "tokyo-gray", "tokyo-cream-75-150-cm", "tokyo-silver-75-150-cm", "tokyo-beige-80-120-cm", "cafu-silver", "cafu-gray"], "Concrete & Mineral", "Light Grey");
-assign(["london-gray", "anison-gray", "sanches-gray"], "Nordic Stone", "Warm Grey");
+assign(["london-gray", "anison-gray", "anison-silver", "sanches-gray", "sanches-silver"], "Nordic Stone", "Warm Grey");
 assign(["kanzas-silver", "marrica-silver", "kanzas-silver-80-160-cm"], "Nordic Stone", "Light Grey");
 assign(["marrica-gray"], "Nordic Stone", "Warm Grey");
 assign(["carrara-classic"], "Marble", "White");
