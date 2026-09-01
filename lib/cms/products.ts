@@ -9,6 +9,9 @@ import type { ProductImageRow, ProductRow } from "../../types/admin";
 
 const PUBLIC_PRODUCTS_REVALIDATE_SECONDS = 120;
 const PUBLIC_HIDDEN_PRODUCT_SLUGS = new Set(["kanzas-cream-80-160-cm", "armita", "aysan", "anet", "sky-series"]);
+// Legacy Falcon variants remain in CMS for redirect compatibility, but must
+// not appear as additional public catalogue options.
+const PUBLIC_LEGACY_PRODUCT_SLUGS = new Set(["falcon-silver-80-160-cm", "falcon-gray-80-160-cm"]);
 const VERIFIED_POLISHED_SLUGS = new Set([
   "falcon-cream-80-160-cm",
   "falcon-white-80-160-cm",
@@ -35,7 +38,7 @@ const placeholder = {
 };
 
 function filterPublicProducts(products: TileProduct[]) {
-  return products.filter((product) => !PUBLIC_HIDDEN_PRODUCT_SLUGS.has(product.slug));
+  return products.filter((product) => !PUBLIC_HIDDEN_PRODUCT_SLUGS.has(product.slug) && !PUBLIC_LEGACY_PRODUCT_SLUGS.has(product.slug));
 }
 
 function reconcileVerifiedPolishedProducts(products: TileProduct[]) {
