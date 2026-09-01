@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url;
   const legacyRedirectSlugs = new Set(["falcon-silver-80-160-cm", "falcon-gray-80-160-cm"]);
   const products = (await getPublicProducts()).filter((product) => !legacyRedirectSlugs.has(product.slug));
-  const staticPaths = ["", "/products", "/collections", "/surfaces", "/collections/indoor-porcelain", "/collections/marble-surfaces", "/collections/outdoor-porcelain", "/collections/large-format", "/applications", "/professionals/architects-designers", "/professionals/contractors", "/professionals/distributors", "/technical", "/buyers", "/about", "/contact", "/request-quote", "/request-sample"];
+  const staticPaths = ["", "/products", "/collections", "/surfaces", "/collections/indoor-porcelain", "/collections/marble-surfaces", "/collections/outdoor-porcelain", "/collections/large-format", "/applications", "/for-professionals", "/professionals/architects-designers", "/professionals/contractors", "/professionals/distributors", "/technical", "/buyers", "/about", "/contact", "/request-quote", "/request-sample"];
   const locales = [
     { prefix: "", locale: "en" },
     { prefix: "/sv", locale: "sv" },
