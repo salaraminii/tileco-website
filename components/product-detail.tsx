@@ -27,6 +27,31 @@ export function ProductDetail({ locale, product, relatedProducts, familyProducts
   const heroImage = productDetailHero(product);
   const galleryImages = distinctGalleryImages(product, heroImage);
   const useCases = getProductUseCases(product);
+  const applicationLink = ([
+    ["Outdoor", "outdoor", "View outdoor porcelain options", "Visa utomhusporslin"],
+    ["Stair", "stair", "View stair surfaces", "Visa trappytor"],
+    ["Pool", "pool", "View pool and wet-area surfaces", "Visa pool- och våtrumsytor"],
+    ["Wall", "wall", "Explore wall surfaces", "Utforska väggytor"],
+    ["Floor", "floor", "View floor surfaces", "Visa golvytor"],
+  ] as const).find(([application]) => product.applications.includes(application));
+  const surfaceLink = ([
+    ["marble", "marble", "Explore marble surfaces", "Utforska marmorytor"],
+    ["warm-neutral", "warm-neutral", "Explore warm neutral surfaces", "Utforska varma neutrala ytor"],
+    ["grey-neutral", "grey-neutral", "Explore Nordic stone surfaces", "Utforska nordiska stentytor"],
+    ["architectural", "architectural", "Explore architectural surfaces", "Utforska arkitektoniska ytor"],
+  ] as const).find(([tag]) => product.merchandisingTags.includes(tag));
+  const guideLink = product.category === "outdoor"
+    ? ["/guides/outdoor-porcelain-projects", "Read the outdoor porcelain guide", "Läs guiden om utomhusporslin"]
+    : product.category === "large-format"
+      ? ["/guides/large-format-tiles", "Read the large-format tile guide", "Läs guiden om storformatsplattor"]
+      : product.finish === "Nano Polish" || product.finish === "Crystal Polish"
+        ? ["/guides/tile-finishes", "Read the tile finishes guide", "Läs guiden om ytbehandlingar"]
+        : ["/guides/porcelain-tiles-for-projects", "Read the porcelain project guide", "Läs guiden om granitkeramik för projekt"];
+  const contextualLinks = [
+    (product.category === "outdoor" || product.category === "stair" || product.category === "pool") && applicationLink ? { href: `/applications?use=${applicationLink[1]}`, en: applicationLink[2], sv: applicationLink[3] } : surfaceLink ? { href: `/surfaces?look=${surfaceLink[1]}`, en: surfaceLink[2], sv: surfaceLink[3] } : applicationLink ? { href: `/applications?use=${applicationLink[1]}`, en: applicationLink[2], sv: applicationLink[3] } : null,
+    { href: guideLink[0], en: guideLink[1], sv: guideLink[2] },
+    { href: "/technical", en: "Review technical information", sv: "Granska teknisk information" },
+  ].filter((link): link is { href: string; en: string; sv: string } => Boolean(link));
   const isLowResolution = product.images.imageQuality === "low";
 const description = productDescriptions[product.slug as keyof typeof productDescriptions]?.[locale] ?? (locale === "sv" ? "Porcelänyta för arkitektoniska och professionella projekt." : "Porcelain surface for architectural and professional project applications.");
   return <><ProductViewTracker locale={locale} product={name}/><main className="pt-24">
@@ -36,6 +61,7 @@ const description = productDescriptions[product.slug as keyof typeof productDesc
     <section className="gradient-mineral py-20 md:py-28"><SectionGrid label={t.technical}><dl className="grid border-t border-[#202420]/18 sm:grid-cols-2">{technical.map(([label, value]) => <Spec key={label} label={label} value={String(value)} />)}</dl><p className="mt-6 max-w-xl text-sm leading-6 text-[#585b55]">{t.technicalNote}</p></SectionGrid></section>
     <section className="container py-20 md:py-28"><SectionGrid label={t.packing}><div><dl className="grid border-t border-[#202420]/18 sm:grid-cols-2">{packing.map(([label, value]) => <Spec key={label} label={label} value={known(value, t.available)} />)}</dl><p className="mt-7 max-w-xl text-sm leading-6 text-[#585b55]">{t.packingText}</p></div></SectionGrid></section>
     <ProductApplicationUseCases locale={locale} useCases={useCases}/>
+    {contextualLinks.length > 0 && <section className="container py-10 md:py-14"><div className="flex flex-wrap items-baseline gap-x-8 gap-y-3 border-t border-[#202420]/18 pt-5"><p className="eyebrow text-[var(--label)]">{locale === "sv" ? "Fortsätt utforska" : "Continue exploring"}</p>{contextualLinks.map((link) => <Link className="inline-flex min-h-10 items-center border-b border-[#314438]/70 pb-1 text-[.68rem] font-bold uppercase tracking-[.1em]" href={localePath(locale, link.href)} key={link.href}>{locale === "sv" ? link.sv : link.en} ↗</Link>)}</div></section>}
     <section className="surface-light py-16 md:py-20"><div className="container grid gap-8 md:grid-cols-[.62fr_1.38fr]"><p className="eyebrow pt-2 text-[var(--label)]">{locale === "sv" ? "Projektstöd" : "Project support"}</p><ul className="grid gap-4 border-t border-[#202420]/18 pt-5 sm:grid-cols-2">{(locale === "sv" ? ["Projektpriser", "Samordning av prover", "Teknisk dokumentation", "Leveransstöd"] : ["Project pricing", "Sample coordination", "Technical documentation", "Supply support"]).map((item) => <li className="text-base text-[#303a31]" key={item}>{item}</li>)}</ul></div></section>
     <Related locale={locale} products={relatedProducts} title={t.related}/>
   </main></>;
