@@ -7,7 +7,7 @@ pnpm install
 pnpm dev
 ```
 
-## Inquiry email 
+## Inquiry email setup
 
 1. Create a `.env.local` file in the project root.
 2. Add the following values:
