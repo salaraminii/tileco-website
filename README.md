@@ -27,7 +27,7 @@ pnpm dev
 
 Parts 1–2 provide a secure foundation and a minimal protected sign-in shell. The public site still reads its existing static data; no product editing dashboard has been created.
 
-Add these values to `.env.local` when a Supabase project is read:
+Add these values to `.env.local` when a Supabase project is ready:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=...
