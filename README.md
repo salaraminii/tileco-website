@@ -19,7 +19,7 @@ pnpm dev
    NEXT_PUBLIC_SITE_URL=http://localhost:3000
    ```
 
-3. Run `pnpm dev`. Run `pnpm build` before deployment when the local environment permits it.
+
 
 `INQUIRY_FROM_EMAIL` must use a sender address or domain accepted by Resend before real messages can be delivered.
 
