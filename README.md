@@ -23,7 +23,7 @@ pnpm dev
 
 `INQUIRY_FROM_EMAIL` must use a sender address or domain accepted by Resend before real messages can be delivered.
 
-## TileCo Admin / Supabase
+
 
 Parts 1–2 provide a secure foundation and a minimal protected sign-in shell. The public site still reads its existing static data; no product editing dashboard has been created.
 
