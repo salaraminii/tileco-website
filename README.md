@@ -37,4 +37,3 @@ SUPABASE_SECRET_KEY=...
 
 The Supabase secret key is server-only and must never be exposed through a `NEXT_PUBLIC_` variable or client component. The browser and server session clients use the publishable key; the maintenance-only secret-key client is isolated in `lib/supabase/service.ts`.
 
-To activate the private sign-in shell, follow the exact [Supabase setup guide](docs/admin/SUPABASE-SETUP.md). The planned static-to-database rollout is documented in `docs/admin/MIGRATION-PLAN.md`.
