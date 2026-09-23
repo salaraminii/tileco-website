@@ -21,6 +21,7 @@ pnpm dev
 
 
 
+`INQUIRY_FROM_EMAIL` must use a sender address or domain accepted by Resend before real messages can be delivered.
 
 ## TileCo Admin / Supabase
 
