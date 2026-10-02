@@ -19,9 +19,6 @@ pnpm dev
    NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
    ```
-new
-is
-hard
 
 
 `INQUIRY_FROM_EMAIL` must use a sender address or domain accepted by Resend before real messages can be delivered.
